@@ -28,11 +28,6 @@
       url = "git+file:/home/ducky/.config/duckshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    winapps = {
-      url = "github:winapps-org/winapps";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
   outputs =
     {
@@ -43,7 +38,6 @@
       stylix,
       nvim-config,
       duckshell,
-      winapps,
       ...
     }@inputs:
     let
@@ -70,10 +64,12 @@
             {
               home-manager.useUserPackages = true;
               home-manager.extraSpecialArgs = { inherit inputs outputs; };
-              home-manager.users.ducky = import ./home/ducky/think-duck.nix;
-              home-manager.sharedModules = [
-                duckshell.homeManagerModules.default
-              ];
+              home-manager.users.ducky = {
+                imports = [
+                  ./home/ducky/desk-duck.nix
+                  inputs.duckshell.homeManagerModules.default
+                ];
+              };
             }
           ];
         };
@@ -88,23 +84,16 @@
             {
               home-manager.useUserPackages = true;
               home-manager.extraSpecialArgs = { inherit inputs outputs; };
-              home-manager.users.ducky = import ./home/ducky/desk-duck.nix;
+              home-manager.users.ducky = {
+                imports = [
+                  ./home/ducky/desk-duck.nix
+                  inputs.duckshell.homeManagerModules.default
+                ];
+              };
               home-manager.sharedModules = [
                 inputs.sops-nix.homeManagerModules.sops
               ];
             }
-            (
-              {
-                pkgs,
-                ...
-              }:
-              {
-                environment.systemPackages = [
-                  winapps.packages."${pkgs.system}".winapps
-                  winapps.packages."${pkgs.system}".winapps-launcher # optional
-                ];
-              }
-            )
           ];
         };
       };

@@ -10,18 +10,11 @@
     ./home.nix
   ];
 
-  xdg.portal = {
-    enable = true;
-    xdgOpenUsePortal = true;
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-gtk
-    ];
-  };
+  
   features = {
     cli = {
       kitty.enable = true;
       fzf.enable = true;
-      neofetch.enable = true;
       zsh.enable = true;
     };
     desktop = {

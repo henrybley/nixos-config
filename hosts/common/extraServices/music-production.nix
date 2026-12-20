@@ -36,11 +36,14 @@ in
       };
 
       environment.systemPackages = with pkgs; [
+        # audio metering
+        openmeters
+
         #DJing
         mixxx
 
         # DAW
-        bitwig-studio
+        bitwig-studio5
 
         # VST Support
         yabridge
@@ -53,6 +56,18 @@ in
 
         vstPlugins.Polarity-MD
         vstPlugins.Polarity-SC-Dark
+        vstPlugins.Serum2
+        vstPlugins.FreeComp
+        vstPlugins.FreeEQ
+        vstPlugins.FreeStrip
+        vstPlugins.FreeClip2
+        vstPlugins.FreeDelay
+        vstPlugins.FreeGain
+        vstPlugins.FreeGate
+        vstPlugins.FreeConvolve
+        vstPlugins.FreeMeter
+        vstPlugins.FreeReverb
+        vstPlugins.FreeCrush
 
         # Effects and Processing
         calf

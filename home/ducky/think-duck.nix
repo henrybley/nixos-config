@@ -21,7 +21,6 @@
     cli = {
       kitty.enable = true;
       fzf.enable = true;
-      neofetch.enable = true;
       zsh.enable = true;
     };
     desktop = {

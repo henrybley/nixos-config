@@ -23,6 +23,12 @@
 
   # Use latest kernel.
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+  boot.kernelParams = [ "fbcon=rotate:2" ];
+  services.displayManager.ly.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
 
   networking.hostName = "desk-duck"; # Define your hostname.
   # Pick only one of the below networking options.
@@ -50,7 +56,6 @@
   stylix = {
     enable = true;
     autoEnable = true;
-    #base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-terminal-dark.yaml";
     base16Scheme = "${pkgs.base16-schemes}/share/themes/onedark-dark.yaml";
     cursor = {
       package = pkgs.material-cursors;
@@ -84,17 +89,20 @@
   #utilities
   services.upower.enable = true;
 
+  systemd.services.nix-gc.serviceConfig = {
+    Nice = 19;
+    IOSchedulingClass = "idle";
+    CPUSchedulingPolicy = "idle";
+  };
+
   xdg.portal = {
     enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     config.hyprland.default = [
       "hyprland"
       "gtk"
     ];
   };
-
-  # Ensure Hyprland is installed system-wide
-  programs.hyprland.enable = true;
 
   environment.sessionVariables = {
     OZONE_PLATFORM = "x11";
@@ -103,6 +111,8 @@
   };
 
   programs.zsh.enable = true;
+  #sandbox applicatins
+  programs.firejail.enable = true;
 
   #compatibility layer for basic FHS apps
   programs.nix-ld.enable = true;
@@ -162,6 +172,7 @@
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
+    socat
     google-chrome
     ## for polarity MD
     webkitgtk_4_1
@@ -184,6 +195,8 @@
     #pictures
     darktable
     gimp3-with-plugins
+    #video
+    ffmpeg
 
     #music
     feishin
@@ -192,6 +205,7 @@
     easyeffects
     pavucontrol
     vlc
+
 
     #editors
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.

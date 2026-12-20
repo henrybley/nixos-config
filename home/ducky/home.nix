@@ -42,7 +42,6 @@
       light = "Reversal";
       dark = "Reversal";
     };
-    #base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-terminal-storm.yaml";
     base16Scheme = "${config.xdg.configHome}/duck-colors/grey-duck.yaml";
     cursor = {
       package = pkgs.material-cursors;
@@ -67,8 +66,6 @@
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = with pkgs; [
-    #environment
-    tokyonight-gtk-theme
 
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the

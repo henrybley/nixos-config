@@ -4,7 +4,6 @@
     ./kitty.nix
     ./zsh.nix
     ./fzf.nix
-    ./neofetch.nix
   ];
 
   programs.eza = {
@@ -29,7 +28,7 @@
     tree
     coreutils
     fd
-    btop
+    btop-rocm
     httpie
     jq
     procs

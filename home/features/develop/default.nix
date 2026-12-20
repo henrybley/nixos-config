@@ -17,9 +17,14 @@
   };
 
   home.packages = with pkgs; [
+    bruno
+    bruno-cli
     mprocs
     tabiew
+    tree-sitter
     gcc
+    gnutar
+    curl
     lua-language-server
     nil
     nixfmt-rfc-style
