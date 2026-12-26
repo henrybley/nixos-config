@@ -1,0 +1,21 @@
+system: "base16"
+name: "DarkDuck"
+author: "Henry Bley"
+variant: "dark"
+palette:
+  base00: "#282828"
+  base01: "#353b45"
+  base02: "#1e4451"
+  base03: "#5c6370"   # slightly lighter for readable comments
+  base04: "#7f848e"   # clearly lighter than base03
+  base05: "#abb2bf"   # default text
+  base06: "#b6bdca"
+  base07: "#c8ccd4"
+  base08: "#fb4934"   # red
+  base09: "#FF9164"   # orange
+  base0A: "#e5c07b"   # yellow
+  base0B: "#98c379"   # green
+  base0C: "#56b6c2"   # cyan
+  base0D: "#61afef"   # blue
+  base0E: "#c678dd"   # purple
+  base0F: "#d19a66"   # brown/tan, distinct from base08

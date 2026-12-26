@@ -36,7 +36,7 @@
       light = "Reversal";
       dark = "Reversal";
     };
-    base16Scheme = "${config.xdg.configHome}/duck-colors/grey-duck.yaml";
+    base16Scheme = ../../themes/grey-duck.yaml;
     cursor = {
       package = pkgs.material-cursors;
       name = "material_light_cursors";

@@ -50,24 +50,6 @@
     {
       overlays = import ./overlays { inherit inputs; };
       nixosConfigurations = {
-        think-duck = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs outputs; };
-          modules = [
-            ./hosts/think-duck
-            stylix.nixosModules.stylix
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = { inherit inputs outputs; };
-              home-manager.users.ducky = {
-                imports = [
-                  ./home/ducky/desk-duck.nix
-                  inputs.duckshell.homeManagerModules.default
-                ];
-              };
-            }
-          ];
-        };
         desk-duck = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs outputs; };
           modules = [
