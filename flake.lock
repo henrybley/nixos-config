@@ -74,8 +74,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 0,
+        "lastModified": 1798301891,
         "narHash": "sha256-MJIc3/UMEMin6n0hfujGcdR1r7tCloX0pX2R8TtCyAw=",
+        "ref": "refs/heads/master",
+        "rev": "1969f2697f8ce471d350667cf9456fe3ae7aff79",
+        "revCount": 1,
         "type": "git",
         "url": "file:///home/ducky/projects/duck-context"
       },
