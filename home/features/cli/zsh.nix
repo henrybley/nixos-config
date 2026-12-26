@@ -18,10 +18,6 @@ in
       enableCompletion = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
-      shellAliases = {
-        work-on = "sudo systemctl start openvpn-liftoff_vpn.service";
-        work-off = "sudo systemctl stop openvpn-liftoff_vpn.service";
-      };
       initContent = ''
         setopt aliases
         setopt autocd # auto cd when only path is entered
