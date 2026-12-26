@@ -5,7 +5,6 @@
     ../features/cli
     ../features/develop
     ../features/desktop
-    ../features/streaming
     ../features/misc
     ./home.nix
   ];
@@ -23,9 +22,6 @@
     };
     misc = {
       rclone.enable = true;
-    };
-    streaming = {
-      enable = true;
     };
   };
 

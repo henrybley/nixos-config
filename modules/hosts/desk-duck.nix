@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 let
   inherit (inputs.self) outputs;
 in
@@ -7,6 +7,7 @@ in
     specialArgs = { inherit inputs outputs; };
     modules = [
       ../../hosts/desk-duck
+      config.flake.modules.nixos.streaming
       inputs.stylix.nixosModules.stylix
       inputs.musnix.nixosModules.musnix
       inputs.home-manager.nixosModules.home-manager
@@ -17,6 +18,7 @@ in
           imports = [
             ../../home/ducky/desk-duck.nix
             inputs.duckshell.homeManagerModules.default
+            config.flake.modules.homeManager.streaming
           ];
         };
       }
