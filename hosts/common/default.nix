@@ -46,7 +46,10 @@
 
   nix = {
     settings = {
-      experimental-features = ["nix-command" "flakes"];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       trusted-users = [
         "root"
         "ducky"
@@ -58,7 +61,12 @@
     };
     optimise.automatic = true;
     registry = (lib.mapAttrs (_: flake: { inherit flake; })) (
-      (lib.filterAttrs (_: lib.isType "flake")) inputs
+      (lib.filterAttrs (_: lib.isType "flake")) (
+        removeAttrs inputs [
+          "flake-parts"
+          "import-tree"
+        ]
+      )
     );
     nixPath = [ "/etc/nix/path" ];
   };
