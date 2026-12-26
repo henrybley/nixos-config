@@ -31,35 +31,5 @@
     };
     duck-context.url = "git+file:///home/ducky/projects/duck-context";
   };
-  outputs =
-    inputs:
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [ (inputs.import-tree ./modules) ];
-
-      flake.nixosConfigurations.desk-duck = inputs.nixpkgs.lib.nixosSystem {
-        specialArgs = {
-          inherit inputs;
-          inherit (inputs.self) outputs;
-        };
-        modules = [
-          ./hosts/desk-duck
-          inputs.stylix.nixosModules.stylix
-          inputs.musnix.nixosModules.musnix
-          inputs.home-manager.nixosModules.home-manager
-          {
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = {
-              inherit inputs;
-              inherit (inputs.self) outputs;
-            };
-            home-manager.users.ducky = {
-              imports = [
-                ./home/ducky/desk-duck.nix
-                inputs.duckshell.homeManagerModules.default
-              ];
-            };
-          }
-        ];
-      };
-    };
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }
