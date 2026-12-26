@@ -8,6 +8,7 @@ in
     modules = [
       ../../hosts/desk-duck
       config.flake.modules.nixos.streaming
+      config.flake.modules.nixos.virtualisation
       inputs.stylix.nixosModules.stylix
       inputs.musnix.nixosModules.musnix
       inputs.home-manager.nixosModules.home-manager

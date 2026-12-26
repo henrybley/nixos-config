@@ -5,6 +5,5 @@
         ./ovpn.nix
         ./podman.nix
         ./printing.nix
-        ./virtualisation.nix
     ];
 }

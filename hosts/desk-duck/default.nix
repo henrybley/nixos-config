@@ -43,5 +43,4 @@
   extraServices.podman.enable = true;
   extraServices.printing.enable = true;
   extraServices.ovpn.enable = true;
-  extraServices.virtualisation.enable = true;
 }
