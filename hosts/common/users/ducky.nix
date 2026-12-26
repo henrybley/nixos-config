@@ -6,7 +6,6 @@
 }:
 {
   users.users.ducky = {
-    initialHashedPassword = "$y$j9T$Nx1fkTmVOuvRoavY3gtiZ.$Z7mBxr7Kh9mKeWaVxOaUPdG9MmwMCUQRDB6hFufrEY4";
     isNormalUser = true;
     description = "ducky";
     extraGroups = [

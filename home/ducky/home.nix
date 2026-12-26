@@ -25,12 +25,6 @@
   # release notes.
   home.stateVersion = "24.05"; # Please read the comment before changing.
 
-  imports = [
-    inputs.sops-nix.homeManagerModules.sops
-  ];
-
-  sops.age.keyFile = "/home/${config.home.username}/.config/sops/age/keys.txt";
-
   stylix = {
     enable = true;
     autoEnable = true;

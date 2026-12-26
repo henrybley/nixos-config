@@ -14,7 +14,6 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
-    inputs.sops-nix.nixosModules.sops
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -50,8 +49,6 @@
   #   useXkbConfig = true; # use xkb.options in tty.
   # };
 
-  #sops.defaultSopsFile = ../../secrets/hetzner_storage.yaml;
-  #sops.defeaultSopsFormat = "yaml";
 
   stylix = {
     enable = true;
@@ -172,6 +169,9 @@
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
+    # LLM context creation
+    inputs.duck-context.packages.${pkgs.stdenv.hostPlatform.system}.default
+
     socat
     google-chrome
     ## for polarity MD
@@ -179,10 +179,6 @@
     gtk3
     glib
     libsoup_3
-
-    #security
-    sops
-    age
 
     thunderbird
 

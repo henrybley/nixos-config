@@ -10,10 +10,6 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     stylix = {
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -28,13 +24,13 @@
       url = "git+file:/home/ducky/.config/duckshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    duck-context.url = "git+file:///home/ducky/projects/duck-context";
   };
   outputs =
     {
       self,
       nixpkgs,
       home-manager,
-      sops-nix,
       stylix,
       nvim-config,
       duckshell,
@@ -59,7 +55,6 @@
           modules = [
             ./hosts/think-duck
             stylix.nixosModules.stylix
-            sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             {
               home-manager.useUserPackages = true;
@@ -78,7 +73,6 @@
           modules = [
             ./hosts/desk-duck
             stylix.nixosModules.stylix
-            sops-nix.nixosModules.sops
             inputs.musnix.nixosModules.musnix
             home-manager.nixosModules.home-manager
             {
@@ -90,9 +84,6 @@
                   inputs.duckshell.homeManagerModules.default
                 ];
               };
-              home-manager.sharedModules = [
-                inputs.sops-nix.homeManagerModules.sops
-              ];
             }
           ];
         };

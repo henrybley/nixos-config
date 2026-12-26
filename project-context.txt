@@ -1,0 +1,2555 @@
+=== tree ===
+.
+├── flake.nix
+├── home/
+│   ├── common/
+│   │   └── default.nix
+│   ├── ducky/
+│   │   ├── desk-duck.nix
+│   │   ├── home.nix
+│   │   └── think-duck.nix
+│   └── features/
+│       ├── cli/
+│       │   ├── default.nix
+│       │   ├── fzf.nix
+│       │   ├── kitty.nix
+│       │   └── zsh.nix
+│       ├── desktop/
+│       │   ├── default.nix
+│       │   ├── fonts.nix
+│       │   ├── hyprland.nix
+│       │   ├── waybar.nix
+│       │   └── wayland.nix
+│       ├── develop/
+│       │   ├── default.nix
+│       │   ├── git.nix
+│       │   ├── intellij.nix
+│       │   └── nvim.nix
+│       ├── misc/
+│       │   ├── default.nix
+│       │   └── rclone.nix
+│       └── streaming/
+│           └── default.nix
+├── hosts/
+│   ├── common/
+│   │   ├── default.nix
+│   │   ├── extraServices/
+│   │   │   ├── default.nix
+│   │   │   ├── gaming.nix
+│   │   │   ├── music-production.nix
+│   │   │   ├── ovpn.nix
+│   │   │   ├── podman.nix
+│   │   │   ├── printing.nix
+│   │   │   ├── streaming.nix
+│   │   │   └── virtualisation.nix
+│   │   └── users/
+│   │       ├── default.nix
+│   │       └── ducky.nix
+│   ├── desk-duck/
+│   │   ├── configuration.nix
+│   │   ├── default.nix
+│   │   └── hardware-configuration.nix
+│   └── think-duck/
+│       ├── configuration.nix
+│       ├── default.nix
+│       └── hardware-configuration.nix
+├── overlays/
+│   └── default.nix
+└── pkgs/
+    ├── default.nix
+    └── vst3-plugins.nix
+
+=== ./flake.nix ===
+{
+  description = ''
+    Nixos Config
+  '';
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs-bleeding.url = "github:NixOS/nixpkgs/master";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    stylix = {
+      url = "github:danth/stylix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    musnix.url = "github:musnix/musnix";
+    nvim-config = {
+      url = "git+https://github.com/henrybley/nvim.git";
+      flake = false;
+    };
+    duckshell = {
+      #url = "git+https://github.com/henrybley/duckshell.git";
+      url = "git+file:/home/ducky/.config/duckshell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    duck-context.url = "git+file:///home/ducky/projects/duck-context";
+  };
+  outputs =
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      sops-nix,
+      stylix,
+      nvim-config,
+      duckshell,
+      ...
+    }@inputs:
+    let
+      inherit (self) outputs;
+      systems = [
+        "aarch64-linux"
+        "i686-linux"
+        "x86_64-linux"
+        "aarch64-darwin"
+        "x86_64-darwin"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+    in
+    {
+      overlays = import ./overlays { inherit inputs; };
+      nixosConfigurations = {
+        think-duck = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs outputs; };
+          modules = [
+            ./hosts/think-duck
+            stylix.nixosModules.stylix
+            sops-nix.nixosModules.sops
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useUserPackages = true;
+              home-manager.extraSpecialArgs = { inherit inputs outputs; };
+              home-manager.users.ducky = {
+                imports = [
+                  ./home/ducky/desk-duck.nix
+                  inputs.duckshell.homeManagerModules.default
+                ];
+              };
+            }
+          ];
+        };
+        desk-duck = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs outputs; };
+          modules = [
+            ./hosts/desk-duck
+            stylix.nixosModules.stylix
+            sops-nix.nixosModules.sops
+            inputs.musnix.nixosModules.musnix
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useUserPackages = true;
+              home-manager.extraSpecialArgs = { inherit inputs outputs; };
+              home-manager.users.ducky = {
+                imports = [
+                  ./home/ducky/desk-duck.nix
+                  inputs.duckshell.homeManagerModules.default
+                ];
+              };
+              home-manager.sharedModules = [
+                inputs.sops-nix.homeManagerModules.sops
+              ];
+            }
+          ];
+        };
+      };
+    };
+}
+
+
+=== ./home/common/default.nix ===
+{ config, lib, outputs, pkgs, ... }: {
+  nixpkgs = {
+    # You can add overlays here
+    overlays = [
+      # Add overlays your own flake exports (from overlays and pkgs dir):
+      outputs.overlays.additions
+      outputs.overlays.modifications
+      outputs.overlays.stable-packages
+
+      # You can also add overlays exported from other flakes:
+      # neovim-nightly-overlay.overlays.default
+
+      # Or define it inline, for example:
+      # (final: prev: {
+      #   hi = final.hello.overrideAttrs (oldAttrs: {
+      #     patches = [ ./change-hello-to-hi.patch ];
+      #   });
+      # })
+    ];
+    # Configure your nixpkgs instance
+    config = {
+      # Disable if you don't want unfree packages
+      allowUnfree = true;
+      # Workaround for https://github.com/nix-community/home-manager/issues/2942
+      allowUnfreePredicate = _: true;
+    };
+  };
+
+  nix = {
+    package = lib.mkDefault pkgs.nix;
+    settings = {
+      experimental-features = [ "nix-command" "flakes" ];
+      warn-dirty = false;
+    };
+  };
+}
+
+
+=== ./home/ducky/desk-duck.nix ===
+{ pkgs, ... }:
+{
+  imports = [
+    ../common
+    ../features/cli
+    ../features/develop
+    ../features/desktop
+    ../features/streaming
+    ../features/misc
+    ./home.nix
+  ];
+
+  
+  features = {
+    cli = {
+      kitty.enable = true;
+      fzf.enable = true;
+      zsh.enable = true;
+    };
+    desktop = {
+      wayland.enable = true;
+      hyprland.enable = true;
+    };
+    misc = {
+      rclone.enable = true;
+    };
+    streaming = {
+      enable = true;
+    };
+  };
+
+  wayland.windowManager.hyprland = {
+    settings = {
+      monitor = [ ",preferred,auto,auto" ];
+    };
+  };
+}
+
+
+=== ./home/ducky/home.nix ===
+# This is a default home.nix generated by the follwing hone-manager command
+#
+# home-manager init ./
+
+{
+  inputs,
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+{
+  # Home Manager needs a bit of information about you and the paths it should
+  # manage.
+  home.username = lib.mkDefault "ducky";
+  home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
+
+  # This value determines the Home Manager release that your configuration is
+  # compatible with. This helps avoid breakage when a new Home Manager release
+  # introduces backwards incompatible changes.
+  #
+  # You should not change this value, even if you update Home Manager. If you do
+  # want to update the value, then make sure to first check the Home Manager
+  # release notes.
+  home.stateVersion = "24.05"; # Please read the comment before changing.
+
+  imports = [
+    inputs.sops-nix.homeManagerModules.sops
+  ];
+
+  sops.age.keyFile = "/home/${config.home.username}/.config/sops/age/keys.txt";
+
+  stylix = {
+    enable = true;
+    autoEnable = true;
+    polarity = "dark";
+
+    iconTheme = {
+      enable = true;
+      package = pkgs.reversal-icon-theme;
+      light = "Reversal";
+      dark = "Reversal";
+    };
+    base16Scheme = "${config.xdg.configHome}/duck-colors/grey-duck.yaml";
+    cursor = {
+      package = pkgs.material-cursors;
+      name = "material_light_cursors";
+      size = 16;
+    };
+    fonts = {
+      sansSerif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font Mono";
+      };
+      serif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font Mono";
+      };
+      sizes = {
+        terminal = 9;
+      };
+    };
+  };
+
+  # The home.packages option allows you to install Nix packages into your
+  # environment.
+  home.packages = with pkgs; [
+
+    # # It is sometimes useful to fine-tune packages, for example, by applying
+    # # overrides. You can do that directly here, just don't forget the
+    # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
+    # # fonts?
+    # (pkgs.nerdfonts.override { fonts = [ "FantasqueSansMono" ]; })
+
+    # # You can also create simple shell scripts directly inside your
+    # # configuration. For example, this adds a command 'my-hello' to your
+    # # environment:
+    # (pkgs.writeShellScriptBin "my-hello" ''
+    #   echo "Hello, ${config.home.username}!"
+    # '')
+  ];
+
+  # Home Manager is pretty good at managing dotfiles. The primary way to manage
+  # plain files is through 'home.file'.
+  home.file = {
+    # # Building this configuration will create a copy of 'dotfiles/screenrc' in
+    # # the Nix store. Activating the configuration will then make '~/.screenrc' a
+    # # symlink to the Nix store copy.
+    # ".screenrc".source = dotfiles/screenrc;
+
+    # # You can also set the file content immediately.
+    # ".gradle/gradle.properties".text = ''
+    #   org.gradle.console=verbose
+    #   org.gradle.daemon.idletimeout=3600000
+    # '';
+  };
+
+  # Home Manager can also manage your environment variables through
+  # 'home.sessionVariables'. If you don't want to manage your shell through Home
+  # Manager then you have to manually source 'hm-session-vars.sh' located at
+  # either
+  #
+  #  ~/.nix-profile/etc/profile.d/hm-session-vars.sh
+  #
+  # or
+  #
+  #  ~/.local/state/nix/profiles/profile/etc/profile.d/hm-session-vars.sh
+  #
+  # or
+  #
+  #  /etc/profiles/per-user/m3tam3re/etc/profile.d/hm-session-vars.sh
+  #
+
+  # Let Home Manager install and manage itself.
+  #programs.home-manager.enable = true;
+}
+
+
+=== ./home/ducky/think-duck.nix ===
+{ pkgs, ... }:
+{
+  imports = [
+    ../common
+    ../features/cli
+    ../features/develop
+    ../features/desktop
+    ../features/streaming
+    ../features/misc
+    ./home.nix
+  ];
+
+  xdg.portal = {
+    enable = true;
+    xdgOpenUsePortal = true;
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-gtk
+    ];
+  };
+  features = {
+    cli = {
+      kitty.enable = true;
+      fzf.enable = true;
+      zsh.enable = true;
+    };
+    desktop = {
+      wayland.enable = true;
+      hyprland.enable = true;
+    };
+    misc = {
+      rclone.enable = true;
+    };
+    streaming = {
+      enable = false;
+    };
+  };
+
+  wayland.windowManager.hyprland = {
+    settings = {
+      monitor = [ ",preferred,auto,auto" ];
+    };
+  };
+}
+
+
+=== ./home/features/cli/default.nix ===
+{ pkgs, ... }:
+{
+  imports = [
+    ./kitty.nix
+    ./zsh.nix
+    ./fzf.nix
+  ];
+
+  programs.eza = {
+    enable = true;
+    extraOptions = [
+      "-1"
+      "--icons"
+      "--git"
+      "-a"
+    ];
+  };
+
+  programs.bat = {
+    enable = true;
+  };
+
+  programs.zsh.shellAliases = {
+    cat = "bat";
+  };
+
+  home.packages = with pkgs; [
+    tree
+    coreutils
+    fd
+    btop-rocm
+    httpie
+    jq
+    procs
+    ripgrep
+    tldr
+    zip
+    unzip
+  ];
+
+}
+
+
+=== ./home/features/cli/fzf.nix ===
+{ config, lib, pkgs, ... }:
+with lib;
+let cfg = config.features.cli.fzf;
+in {
+  options.features.cli.fzf.enable = mkEnableOption "enable fuzzy finder";
+
+  config = mkIf cfg.enable {
+    programs.fzf = {
+      enable = true;
+      enableZshIntegration = true;
+    };
+  };
+}
+
+
+
+=== ./home/features/cli/kitty.nix ===
+{ config, lib, pkgs, ... }:
+with lib;
+let cfg = config.features.cli.kitty;
+in {
+  options.features.cli.kitty.enable = mkEnableOption ''
+    enable kitty with stylix
+      colors'';
+
+  config = mkIf cfg.enable {
+    programs.kitty = lib.mkForce {
+      enable = true;
+
+      #font = {
+      #  name = "JetBrains Mono";
+      #size = 9.0;
+      #};
+
+      #settings = { disable_ligatures = "always"; };
+
+      #extraConfig = ''
+            #  cursor_trail 3
+            #cursor_trail_decay 0.1 0.4
+            #'';
+    };
+  };
+}
+
+
+=== ./home/features/cli/zsh.nix ===
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib;
+let
+  cfg = config.features.cli.zsh;
+in
+{
+  options.features.cli.zsh.enable = mkEnableOption "enable extended zsh configuration";
+
+  config = mkIf cfg.enable {
+    programs.zsh = {
+      enable = true;
+      prezto.caseSensitive = false;
+      enableCompletion = true;
+      autosuggestion.enable = true;
+      syntaxHighlighting.enable = true;
+      shellAliases = {
+        work-on = "sudo systemctl start openvpn-liftoff_vpn.service";
+        work-off = "sudo systemctl stop openvpn-liftoff_vpn.service";
+      };
+      initContent = ''
+        setopt aliases
+        setopt autocd # auto cd when only path is entered
+        setopt nomatch # throw an error on glob matching nothing
+        setopt nonomatch
+        setopt appendhistory
+        setopt hist_ignore_all_dups # remove older duplicate entries from history
+        setopt hist_reduce_blanks # remove superfluous blanks from history items
+        setopt inc_append_history # save history entries as soon as they are entered
+        setopt share_history # share history between different instances of the shell
+        setopt auto_cd # cd by typing directory name if it's not a command
+        unsetopt correct_all
+        setopt auto_list # automatically list choices on ambiguous completion
+        setopt auto_menu # automatically use menu completion
+        setopt always_to_end # move cursor to end if word had one match
+        setopt incappendhistory  #Immediately append to the history file, not just when a term is killed
+        zstyle ':completion:*' menu select # select completions with arrow keys
+        zstyle ':completion:*' group-name \'\' # group results by category
+        zstyle ':completion:::::' completer _expand _complete _ignored _approximate #enable approximate matches for completion
+        export PATH=$PATH:$HOME/.local/bin:$HOME/.cargo/bin
+        export NIX_PAGER=cat
+        export PROMPT_EOL_MARK=" "
+        # npm → socket npm wrapper
+        alias npm='socket npm'
+        [ -f "$HOME/.config/zsh/colors_and_functions.zsh" ] && source $HOME/.config/zsh/colors_and_functions.zsh
+      '';
+      oh-my-zsh = {
+        enable = true;
+        theme = "xiong-chiamiov-plus";
+        plugins = [
+          "sudo"
+          "history-substring-search"
+          "git"
+          "web-search"
+          "vi-mode"
+        ];
+      };
+    };
+  };
+}
+
+
+=== ./home/features/desktop/default.nix ===
+{ inputs, pkgs, ... }:
+{
+  imports = [
+    ./wayland.nix
+    ./hyprland.nix
+    ./waybar.nix
+    ./fonts.nix
+  ];
+
+  home.packages = with pkgs; [
+    inputs.duckshell.packages.${pkgs.system}.duckshell
+  ];
+}
+
+
+=== ./home/features/desktop/fonts.nix ===
+{ config, lib, pkgs, ... }:
+with lib; {
+  home.packages = with pkgs; [ font-manager nerd-fonts.jetbrains-mono inter-nerdfont nerd-fonts.heavy-data  ];
+}
+
+
+=== ./home/features/desktop/hyprland.nix ===
+{ config, lib, ... }:
+with lib;
+let
+  cfg = config.features.desktop.hyprland;
+in
+{
+  options.features.desktop.hyprland.enable = mkEnableOption "hyprland config";
+
+  config = mkIf cfg.enable {
+    home.sessionVariables = {
+      XDG_SESSION_DESKTOP = "hyprland";
+    };
+
+    wayland.windowManager.hyprland = {
+      enable = true;
+      systemd.enable = false; # UWSM handles the session targets
+      package = null; # NixOS-level programs.hyprland provides the package
+      portalPackage = null;
+    };
+
+    services.hyprpaper = {
+      enable = true;
+      settings = {
+        ipc = "on";
+        splash = false;
+
+        wallpaper = [
+          {
+            monitor = "HDMI-A-1";
+            path = "${config.home.homeDirectory}/Pictures/backgrounds/horizontal.jpg";
+          }
+          {
+            monitor = "DP-1";
+            path = "${config.home.homeDirectory}/Pictures/backgrounds/horizontal.jpg";
+          }
+        ];
+      };
+    };
+
+    programs.quickshell = {
+      enable = true;
+      systemd.enable = true; # runs quickshell as a user service
+      configs.default = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/duckshell";
+      activeConfig = "default";
+    };
+
+    # programs.zsh.profileExtra = ''
+    #   if [[ -z $DISPLAY ]] && [[ $(tty) = /dev/tty1 ]]; then
+    #     exec start-hyprland
+    #   fi
+    # '';
+  };
+}
+
+
+=== ./home/features/desktop/waybar.nix ===
+{ config, lib, pkgs, ... }:
+with lib;
+let cfg = config.features.desktop.waybar;
+in {
+  options.features.desktop.waybar.enable = mkEnableOption "waybar config";
+
+  config = mkIf cfg.enable {
+    programs.waybar = {
+      enable = true;
+      style = ''
+        @define-color primary rgba(255, 120, 0, 1);
+        @define-color secondary rgba(255, 255, 255, .7);
+        @define-color background rgba(105, 105, 95, 1);
+        @define-color foreground rgba(0, 0, 0, .8);
+
+        * {
+            border: 0;
+            font-family: "JetBrains Mono NerdFont";
+            font-size: 14px;
+        }
+
+
+
+        /* Make the waybar background transparent */
+        window#waybar {
+            background: transparent;
+            color: lighter(@foreground);
+        }
+
+        /* For modules that should have backgrounds and rounded corners */
+        #workspaces,
+        #window,
+        #clock,
+        #tray, 
+        #wireplumber, 
+        #network, 
+        #wireplumber, 
+        #custom-spotify, 
+        #custom-mail, 
+        #pulseaudio, 
+        #hyprland-window,
+        #system,
+        #custom-notification {
+            background: alpha(@background, 0.8);
+            color: lighter(@secondary); 
+            border-radius: 8px;
+            padding: 0px 10px;
+        }
+
+        #cpu,
+        #disk,
+        #temperature,
+        #memory {
+            margin: 0px 6px;
+        }
+
+        menu,
+        tooltip {
+            border-radius: 8px;
+            padding: 2px;
+            border: 1px solid @foreground;
+            background: alpha(@background, 0.6);
+            color: lighter(@primary);
+        }
+
+        menu label,
+        tooltip label {
+            font-size: 12px;
+            color: lighter(@primary);
+        }
+
+
+
+        #workspaces button {
+            box-shadow: none;
+            text-shadow: none;
+            padding: 0px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+            margin-left: 0px;
+            padding-left: 4px;
+            padding-right: 4px;
+            margin-right: 0px;
+            color: @secondary;
+            animation: ws_normal 20s ease-in-out 1;
+        }
+
+        #workspaces button.active {
+            background: alpha(@primary, 0.8);
+            color: @secondary;
+            box-shadow: 0 0 0 2px @secondary;
+            margin-left: 4px;
+            padding-left: 16px;
+            padding-right: 16px;
+            margin-right: 4px;
+            animation: ws_active 20s ease-in-out 1;
+            transition: all 0.4s cubic-bezier(0.55, -0.68, 0.48, 1.682);
+        }
+
+        #workspaces button.urgent {
+            font-weight: bold;
+            color: @foreground;
+        }
+
+        #window {
+            color: @foreground;
+            background: @primary;
+            font-weight: bold;
+            border-radius: 8px
+        }
+        #clock {
+            color: @foreground;
+            background: @primary;
+            font-weight: bold;
+            border-radius: 8px
+        }'';
+
+      settings = {
+        barbottom = {
+          layer = "bottom";
+          position = "bottom";
+          height = 34;
+          margin = "5";
+          spacing = 10;
+
+          "modules-left" = [ "hyprland/workspaces" ];
+          "modules-center" = [ "hyprland/window" ];
+          "modules-right" = [
+            "tray"
+            "custom/spotify"
+            "pulseaudio"
+            "group/system"
+            "temperature"
+            "clock"
+            "custom/notification"
+          ];
+        };
+
+        clock = {
+          interval = 1;
+          format = "{:%H:%M - %Y-%m-%d}";
+        };
+
+        tray = {
+          icon-size = 24;
+          spacing = 5;
+        };
+
+        "hyprland/window" = {
+          icon = true;
+          format = " {}";
+          separate-outputs = true;
+          rewrite = {
+            "(.*) — Mozilla Firefox" = "$1 󰈹";
+            "(.*)Mozilla Firefox" = "$1 Firefox 󰈹";
+            "(.*) - Visual Studio Code" = "$1 󰨞";
+            "(.*)Visual Studio Code" = "$1 Code 󰨞";
+            "(.*) — Dolphin" = "$1 󰉋";
+            "(.*)Spotify.*" = "$1 Spotify 󰓇";
+            "(.*)Steam" = "$1 Steam 󰓓";
+            "(.*) - Discord" = "$1  ";
+            "(.*?)-\\s*YouTube(.*)" = "$1󰗃";
+            "(.*?\\s)YouTube(.*)" = "$1YouTube 󰗃";
+          };
+          max-length = 50;
+        };
+
+        "hyprland/workspaces" = {
+          disable-scroll = true;
+          all-outputs = true;
+          active-only = false;
+          on-click = "activate";
+          on-scroll-up = "hyprctl dispatch workspace -1";
+          on-scroll-down = "hyprctl dispatch workspace +1";
+          persistent-workspaces = { };
+          format = " {name} ";
+        };
+
+        "custom/notification" = {
+          tooltip = false;
+          format = "{} {icon}";
+          format-icons = {
+            notification = "";
+            none = "";
+            dnd-notification = "";
+            dnd-none = "";
+            inhibited-notification = "";
+            inhibited-none = "";
+            dnd-inhibited-notification = "";
+            dnd-inhibited-none = "";
+          };
+          return-type = "json";
+          exec-if = "which swaync-client";
+          exec = "swaync-client -swb";
+          on-click = "swaync-client -t -sw";
+          on-click-right = "swaync-client -d -sw";
+          escape = true;
+        };
+
+        programs.waybar.settings = {
+          "group/system" = {
+            orientation = "horizontal";
+            modules = [
+              "disk"
+              "cpu"
+              "custom/cpu_temp"
+              "custom/gpu_power"
+              "custom/gpu_temp"
+              "memory"
+            ];
+          };
+
+          memory = {
+            states = {
+              c = 90; # critical
+              h = 60; # high
+              m = 30; # medium
+            };
+            interval = 30;
+            format = "󰾆 {used}GB";
+            format-m = "󰾅 {used}GB";
+            format-h = "󰓅 {used}GB";
+            format-c = " {used}GB";
+            format-alt = "󰾆 {percentage}%";
+            max-length = 10;
+            tooltip = true;
+            tooltip-format = ''
+              󰾆 {percentage}%
+               {used:0.1f}GB/{total:0.1f}GB'';
+          };
+
+          disk = {
+            intervel =
+              30; # (typo from original preserved, consider fixing to `interval`)
+            format = "󰋊 {percentage_used}%";
+            tooltip-format =
+              ''{used} used out of {total} on "{path}" ({percentage_used}%)'';
+          };
+
+          cpu = {
+            interval = 10;
+            format = " {usage}%";
+          };
+
+          "custom/cpu_temp" = {
+            exec = "sensors | grep 'Tctl' | awk '{print $2}'";
+            interval = 2;
+            format = " {} ";
+            tooltip = true;
+          };
+
+          "custom/gpu_power" = {
+            exec =
+              "sensors | awk '/amdgpu-pci-0f00/,/PPT/ {if ($1==\"PPT:\") print $2, $3}'";
+            interval = 2;
+            format = "󰢮 {} ";
+            tooltip = true;
+          };
+
+          "custom/gpu_temp" = {
+            exec = "sensors | grep 'edge' | awk '{print $2}'";
+            interval = 2;
+            format = " {} ";
+            tooltip = true;
+          };
+        };
+
+      };
+    };
+  };
+}
+
+
+=== ./home/features/desktop/wayland.nix ===
+{ config, lib, pkgs, ... }:
+with lib;
+let cfg = config.features.desktop.wayland;
+in {
+  options.features.desktop.wayland.enable =
+    mkEnableOption "wayland extra tools and config";
+
+  config = mkIf cfg.enable {
+    home.packages = with pkgs; [
+      grim
+      hyprlock
+      qt6.qtwayland
+      slurp
+      waypipe
+      wf-recorder
+      wl-mirror
+      wl-clipboard
+      wlogout
+      wtype
+      ydotool
+    ];
+  };
+}
+
+
+
+=== ./home/features/develop/default.nix ===
+{ pkgs, ... }:
+{
+  imports = [
+    ./nvim.nix
+    ./git.nix
+    ./intellij.nix
+  ];
+
+  programs = {
+    direnv = {
+      enable = true;
+      enableBashIntegration = true; # see note on other shells below
+      nix-direnv.enable = true;
+    };
+
+    zsh.enable = true;
+  };
+
+  home.packages = with pkgs; [
+    bruno
+    bruno-cli
+    mprocs
+    tabiew
+    tree-sitter
+    gcc
+    gnutar
+    curl
+    lua-language-server
+    nil
+    nixfmt-rfc-style
+    php83Packages.php-cs-fixer
+    phpactor
+    prettierd
+    python313Packages.python-lsp-server
+    rust-analyzer
+    stylua
+    typescript-language-server
+    rainfrog
+  ];
+
+}
+
+
+=== ./home/features/develop/git.nix ===
+{ pkgs, ... }:
+{
+  home.packages = with pkgs; [
+    git
+    delta
+  ];
+
+  home.sessionVariables = {
+    DELTA_FEATURES = "+side-by-side";
+  };
+
+  programs.lazygit = {
+    enable = true;
+    settings.git.paging = {
+      colorArg = "always";
+      pager = "delta --dark --paging=never";
+    };
+  };
+
+  programs.git = {
+    enable = true;
+    settings = {
+      user.name = "Henry Bley";
+      user.email = "me@henrybley.com";
+      push.autoSetupRemote = true;
+      core.pager = "delta";
+    };
+  };
+
+}
+
+
+=== ./home/features/develop/intellij.nix ===
+{ pkgs, ... }:
+{
+  home.packages = with pkgs; [
+    jetbrains.idea
+  ];
+}
+
+
+=== ./home/features/develop/nvim.nix ===
+{ inputs, lib, ... }:
+{
+  home.activation.populateNvimConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -d "$HOME/.config/nvim" ] || [ -z "$(ls -A $HOME/.config/nvim)" ]; then
+      echo "Populating Neovim config..."
+      cp -r ${inputs.nvim-config} "$HOME/.config/nvim"
+    else
+      echo "Skipping Neovim config population (directory exists and is not empty)."
+    fi
+  '';
+
+  home.sessionVariables = {
+    EDITOR = "nvim";
+    VISUAL = "nvim";
+  };
+}
+
+
+=== ./home/features/misc/default.nix ===
+{ ... }:
+{
+  imports = [
+    ./rclone.nix
+  ];
+}
+
+
+=== ./home/features/misc/rclone.nix ===
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+with lib;
+
+let
+  cfg = config.features.misc.rclone;
+in
+{
+  options.features.misc.rclone = {
+    enable = mkEnableOption "Rclone auto mount system";
+  };
+
+  config = mkIf cfg.enable {
+
+    home = {
+      packages = [ pkgs.rclone ];
+      shellAliases = {
+        "reload-rclone" = "systemctl --user restart rCloneMounts.service";
+      };
+    };
+
+    systemd.user.services.rCloneMounts = {
+      Unit = {
+        Description = "Mount all rClone configurations";
+        After = [ "network-online.target" ];
+      };
+
+      Service =
+        let
+          home = config.home.homeDirectory;
+        in
+        {
+          Type = "forking";
+          ExecStartPre = "${pkgs.writeShellScript "rClonePre" ''
+            remotes=$(${pkgs.rclone}/bin/rclone --config=${home}/.config/rclone/rclone.conf listremotes)
+            for remote in $remotes;
+            do
+            name=$(/usr/bin/env echo "$remote" | /usr/bin/env sed "s/://g")
+            /usr/bin/env mkdir -p ${home}/"$name"
+            done
+          ''}";
+
+          ExecStart = "${pkgs.writeShellScript "rCloneStart" ''
+            remotes=$(${pkgs.rclone}/bin/rclone --config=${home}/.config/rclone/rclone.conf listremotes)
+            for remote in $remotes;
+            do
+            name=$(/usr/bin/env echo "$remote" | /usr/bin/env sed "s/://g")
+            ${pkgs.rclone}/bin/rclone --config=${home}/.config/rclone/rclone.conf --vfs-cache-mode writes --ignore-checksum mount "$remote" "$name" &
+            done
+          ''}";
+
+          ExecStop = "${pkgs.writeShellScript "rCloneStop" ''
+            remotes=$(${pkgs.rclone}/bin/rclone --config=${home}/.config/rclone/rclone.conf listremotes)
+            for remote in $remotes;
+            do
+            name=$(/usr/bin/env echo "$remote" | /usr/bin/env sed "s/://g")
+            /usr/bin/env fusermount -u ${home}/"$name"
+            done
+          ''}";
+        };
+      Install.WantedBy = [ "default.target" ];
+    };
+  };
+}
+
+
+=== ./home/features/streaming/default.nix ===
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
+with lib;
+let
+  cfg = config.features.streaming;
+in
+{
+  options.features.streaming.enable = mkEnableOption "Streaming Setup";
+  config = mkIf cfg.enable {
+    programs.obs-studio = {
+      enable = true;
+      plugins = with pkgs.obs-studio-plugins; [
+        wlrobs
+        obs-backgroundremoval
+        obs-pipewire-audio-capture
+      ];
+    };
+
+  };
+}
+
+
+=== ./hosts/common/default.nix ===
+# Common configuration for all hosts
+{
+  pkgs,
+  lib,
+  inputs,
+  outputs,
+  ...
+}:
+{
+  imports = [
+    ./users
+    ./extraServices
+    inputs.home-manager.nixosModules.home-manager
+  ];
+  home-manager = {
+    useUserPackages = true;
+    extraSpecialArgs = { inherit inputs outputs; };
+  };
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
+
+  nixpkgs = {
+    # You can add overlays here
+    overlays = [
+      # Add overlays your own flake exports (from overlays and pkgs dir):
+      outputs.overlays.additions
+      outputs.overlays.modifications
+      outputs.overlays.stable-packages
+
+      # You can also add overlays exported from other flakes:
+      # neovim-nightly-overlay.overlays.default
+
+      # Or define it inline, for example:
+      # (final: prev: {
+      #   hi = final.hello.overrideAttrs (oldAttrs: {
+      #     patches = [ ./change-hello-to-hi.patch ];
+      #   });
+      # })
+    ];
+    # Configure your nixpkgs instance
+    config = {
+      # Disable if you don't want unfree packages
+      allowUnfree = true;
+    };
+  };
+
+  nix = {
+    settings = {
+      experimental-features = ["nix-command" "flakes"];
+      trusted-users = [
+        "root"
+        "ducky"
+      ]; # Set users that are allowed to use the flake command
+    };
+    gc = {
+      automatic = true;
+      options = "--delete-older-than 30d";
+    };
+    optimise.automatic = true;
+    registry = (lib.mapAttrs (_: flake: { inherit flake; })) (
+      (lib.filterAttrs (_: lib.isType "flake")) inputs
+    );
+    nixPath = [ "/etc/nix/path" ];
+  };
+  users.defaultUserShell = pkgs.zsh;
+}
+
+
+=== ./hosts/common/extraServices/default.nix ===
+{
+    imports = [
+        ./gaming.nix
+        ./music-production.nix
+        ./ovpn.nix
+        ./podman.nix
+        ./printing.nix
+        ./streaming.nix
+        ./virtualisation.nix
+    ];
+}
+
+
+=== ./hosts/common/extraServices/gaming.nix ===
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib;
+let
+  cfg = config.extraServices.gaming;
+in
+{
+  options.extraServices.gaming.enable = mkEnableOption "Enable Gaming";
+  config = mkIf cfg.enable {
+    programs.steam.enable = true;
+    programs.steam.gamescopeSession.enable = true;
+
+    environment.systemPackages = with pkgs; [
+      gamescope
+      mangohud
+      protonup-ng
+    ];
+
+    programs.gamemode.enable = true;
+
+    environment.sessionVariables = {
+      STEAM_EXTRA_COMPAT_TOOLS_PATHS = "\${HOME}/.steam/root/compatibilitytools.d";
+    };
+  };
+}
+
+
+=== ./hosts/common/extraServices/music-production.nix ===
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib;
+let
+  cfg = config.extraServices.music-production;
+
+  # Helper function for plugin paths (from musnix documentation)
+  makePluginPath =
+    format:
+    (makeSearchPath format [
+      "$HOME/.nix-profile/lib"
+      "/run/current-system/sw/lib"
+      "/etc/profiles/per-user/$USER/lib"
+    ])
+    + ":$HOME/.${format}";
+  vstPlugins = import ../../../pkgs/vst3-plugins.nix { inherit pkgs; };
+in
+{
+  options.extraServices.music-production = {
+    enable = mkEnableOption "Enable Music Production";
+  };
+
+  config = mkMerge [
+    (mkIf cfg.enable {
+      # Only set musnix options if musnix module is available
+      # This will silently do nothing if musnix isn't imported
+      musnix = mkIf (hasAttr "musnix" options) {
+        enable = true;
+        kernel.realtime = true;
+        das_watchdog.enable = true;
+        rtirq.enable = true;
+      };
+
+      environment.systemPackages = with pkgs; [
+        # audio metering
+        openmeters
+
+        #DJing
+        mixxx
+
+        # DAW
+        bitwig-studio5
+
+        # VST Support
+        yabridge
+        wine
+        winetricks
+
+        # Native Linux VSTs and Synthesizers
+        vital
+        cardinal
+
+        vstPlugins.Polarity-MD
+        vstPlugins.Polarity-SC-Dark
+        vstPlugins.Serum2
+        vstPlugins.FreeComp
+        vstPlugins.FreeEQ
+        vstPlugins.FreeStrip
+        vstPlugins.FreeClip2
+        vstPlugins.FreeDelay
+        vstPlugins.FreeGain
+        vstPlugins.FreeGate
+        vstPlugins.FreeConvolve
+        vstPlugins.FreeMeter
+        vstPlugins.FreeReverb
+        vstPlugins.FreeCrush
+
+        # Effects and Processing
+        calf
+        lsp-plugins
+        x42-plugins
+        zam-plugins
+
+        # Audio utilities
+        qjackctl
+        helvum
+        pavucontrol
+
+        # Plugin hosts and utilities
+        carla
+        jalv
+
+        # Audio analysis and utilities
+        sonic-visualiser
+      ];
+
+      # Enhanced environment variables for plugin discovery
+      environment.variables = {
+        DSSI_PATH = mkDefault (makePluginPath "dssi");
+        LADSPA_PATH = mkDefault (makePluginPath "ladspa");
+        LV2_PATH = mkDefault (makePluginPath "lv2");
+        LXVST_PATH = mkDefault (makePluginPath "lxvst");
+        VST_PATH = mkDefault (makePluginPath "vst");
+        VST3_PATH = mkDefault (makePluginPath "vst3");
+        CLAP_PATH = mkDefault (makePluginPath "clap");
+      };
+
+      # Additional audio-specific system configuration
+      security.pam.loginLimits = [
+        {
+          domain = "@audio";
+          item = "memlock";
+          type = "-";
+          value = "unlimited";
+        }
+        {
+          domain = "@audio";
+          item = "rtprio";
+          type = "-";
+          value = "95";
+        }
+        {
+          domain = "@audio";
+          item = "nofile";
+          type = "soft";
+          value = "99999";
+        }
+        {
+          domain = "@audio";
+          item = "nofile";
+          type = "hard";
+          value = "99999";
+        }
+      ];
+
+      # Ensure audio group exists and has proper permissions
+      users.groups.audio = { };
+
+      # CPU governor for consistent performance
+      powerManagement.cpuFreqGovernor = "performance";
+
+      # Additional services that can help with audio production
+      services.udev.extraRules = ''
+        # Increase priority for audio interfaces
+        SUBSYSTEM=="usb", ATTRS{idVendor}=="*", ATTRS{idProduct}=="*", TAG+="uaccess"
+      '';
+    })
+  ];
+}
+
+
+=== ./hosts/common/extraServices/ovpn.nix ===
+{
+  config,
+  lib,
+  ...
+}:
+with lib;
+let
+  cfg = config.extraServices.ovpn;
+in
+{
+  options.extraServices.ovpn.enable = mkEnableOption "enable Open VPN";
+  config = mkIf cfg.enable {
+    services.openvpn.servers = {
+      liftoff_vpn = {
+        config = ''config /home/ducky/vpn/henry-vpn2.ovpn '';
+        autoStart = false;
+      };
+    };
+  };
+}
+
+
+=== ./hosts/common/extraServices/podman.nix ===
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib;
+let
+  cfg = config.extraServices.podman;
+in
+{
+  options.extraServices.podman.enable = mkEnableOption "enable podman";
+  config = mkIf cfg.enable {
+    virtualisation = {
+      podman = {
+        enable = true;
+        dockerCompat = true;
+        autoPrune = {
+          enable = true;
+          dates = "weekly";
+          flags = [
+            "--filter=until=24h"
+            "--filter=label!=important"
+          ];
+        };
+        defaultNetwork.settings.dns_ensbled = true;
+      };
+    };
+    environment.systemPackages = with pkgs; [ podman-compose ];
+  };
+}
+
+
+=== ./hosts/common/extraServices/printing.nix ===
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+with lib;
+let
+  cfg = config.extraServices.printing;
+in
+{
+  options.extraServices.printing.enable = mkEnableOption "enable printing";
+  config = mkIf cfg.enable {
+    services.printing = {
+      enable = true;
+      # drivers = [
+      #   pkgs.gutenprint
+      # ];
+      browsing = true;
+    };
+
+    hardware.sane.enable = true;
+    hardware.sane.extraBackends = [ pkgs.sane-airscan ];
+
+    users.users.ducky.extraGroups = [
+      "scanner"
+      "lp"
+    ];
+
+    environment.etc."sane.d/airscan.conf".text = ''
+      [options]
+      disable-certificate-check = yes
+
+      [devices]
+      "Canon TS7450i" = https://192.168.0.242:443/eSCL, disable-certificate-check=yes
+    '';
+
+    environment.systemPackages = with pkgs; [ simple-scan ];
+
+    services.avahi = {
+      enable = true;
+      nssmdns4 = true;
+      openFirewall = true;
+    };
+  };
+}
+
+
+=== ./hosts/common/extraServices/streaming.nix ===
+{
+  config,
+  lib,
+  ...
+}:
+with lib;
+let
+  cfg = config.extraServices.streaming;
+in
+{
+  options.extraServices.streaming.enable = mkEnableOption "Enable Streaming";
+  config = mkIf cfg.enable {
+    boot.extraModulePackages = with config.boot.kernelPackages; [
+      v4l2loopback
+    ];
+    boot.extraModprobeConfig = ''
+      options v4l2loopback devices=1 video_nr=1 card_label="OBS Cam" exclusive_caps=1
+    '';
+    security.polkit.enable = true;
+  };
+
+}
+
+
+=== ./hosts/common/extraServices/virtualisation.nix ===
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib;
+let
+  cfg = config.extraServices.virtualisation;
+in
+{
+  options.extraServices.virtualisation.enable = mkEnableOption "Enable
+    Virtualisation";
+  config = mkIf cfg.enable {
+    programs.dconf.enable = true;
+
+    environment.systemPackages = with pkgs; [
+      virt-manager
+      virt-viewer
+      spice
+      spice-gtk
+      spice-protocol
+      virtio-win
+      win-spice
+      virtiofsd
+    ];
+
+    virtualisation = {
+      libvirtd = {
+        enable = true;
+        qemu = {
+          swtpm.enable = true;
+          vhostUserPackages = [ pkgs.virtiofsd ];
+        };
+      };
+      spiceUSBRedirection.enable = true;
+    };
+    services.spice-vdagentd.enable = true;
+  };
+}
+
+
+=== ./hosts/common/users/default.nix ===
+{ imports = [ ./ducky.nix ]; }
+
+
+=== ./hosts/common/users/ducky.nix ===
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
+{
+  users.users.ducky = {
+    initialHashedPassword = "$y$j9T$Nx1fkTmVOuvRoavY3gtiZ.$Z7mBxr7Kh9mKeWaVxOaUPdG9MmwMCUQRDB6hFufrEY4";
+    isNormalUser = true;
+    description = "ducky";
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "libvirtd"
+      "flatpak"
+      "audio"
+      "video"
+      "plugdev"
+      "input"
+      "kvm"
+      "qemu-libvirtd"
+    ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGqtJZJLCo3aOx5ykz0mS5fsRNUq2LkEmq4CYdj/sUwu nix-laptop"
+    ];
+    packages = [ inputs.home-manager.packages.${pkgs.system}.default ];
+  };
+  home-manager.users.ducky = import ../../../home/ducky/${config.networking.hostName}.nix;
+}
+
+
+=== ./hosts/desk-duck/configuration.nix ===
+# Edit this configuration file to define what should be installed on
+# your system. Help is available in the configuration.nix(5) man page, on
+# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
+
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
+
+{
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+    inputs.sops-nix.nixosModules.sops
+  ];
+
+  # Use the systemd-boot EFI boot loader.
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # Use latest kernel.
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+  boot.kernelParams = [ "fbcon=rotate:2" ];
+  services.displayManager.ly.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
+
+  networking.hostName = "desk-duck"; # Define your hostname.
+  # Pick only one of the below networking options.
+  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+  networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
+
+  # Set your time zone.
+  time.timeZone = "Europe/Brussels";
+
+  # Configure network proxy if necessary
+  # networking.proxy.default = "http://user:password@proxy:port/";
+  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+
+  # Select internationalisation properties.
+  # i18n.defaultLocale = "en_US.UTF-8";
+  # console = {
+  #   font = "Lat2-Terminus16";
+  #   keyMap = "us";
+  #   useXkbConfig = true; # use xkb.options in tty.
+  # };
+
+  #sops.defaultSopsFile = ../../secrets/hetzner_storage.yaml;
+  #sops.defeaultSopsFormat = "yaml";
+
+  stylix = {
+    enable = true;
+    autoEnable = true;
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/onedark-dark.yaml";
+    cursor = {
+      package = pkgs.material-cursors;
+      name = "material_cursors";
+      size = 24;
+    };
+    fonts = {
+      sansSerif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font Mono";
+      };
+      serif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font Mono";
+      };
+    };
+    fonts.sizes = {
+      applications = 10;
+      terminal = 13;
+      desktop = 10;
+      popups = 10;
+    };
+
+  };
+
+  # Enable the X11 windowing system.
+  services.xserver = {
+    enable = false;
+  };
+  services.dbus.enable = true;
+  #utilities
+  services.upower.enable = true;
+
+  systemd.services.nix-gc.serviceConfig = {
+    Nice = 19;
+    IOSchedulingClass = "idle";
+    CPUSchedulingPolicy = "idle";
+  };
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.hyprland.default = [
+      "hyprland"
+      "gtk"
+    ];
+  };
+
+  environment.sessionVariables = {
+    OZONE_PLATFORM = "x11";
+    WLR_NO_HARDWARE_CURSORS = "1";
+    NIXOS_OZONE_WL = "1";
+  };
+
+  programs.zsh.enable = true;
+  #sandbox applicatins
+  programs.firejail.enable = true;
+
+  #compatibility layer for basic FHS apps
+  programs.nix-ld.enable = true;
+
+  hardware.graphics = {
+    enable = true; # enables the GPU driver (amdgpu, nvidia, intel, etc.)
+    enable32Bit = true; # optional 32-bit support for Steam/Games
+    #driSupport = true; # enables direct rendering
+    extraPackages = with pkgs; [
+      vulkan-tools
+      vulkan-validation-layers
+      rocmPackages.clr.icd
+    ];
+  };
+  programs.gamescope.enable = true;
+  boot.initrd.kernelModules = [ "amdgpu" ];
+
+  # Configure keymap in X11
+  # services.xserver.xkb.layout = "us";
+  # services.xserver.xkb.options = "eurosign:e,caps:escape";
+
+  # Enable CUPS to print documents.
+  # services.printing.enable = true;
+
+  # Enable sound.
+  # services.pulseaudio.enable = true;
+  # OR
+  security.rtkit.enable = true;
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    #alsa.support32bit = true;
+    pulse.enable = true;
+    jack.enable = true;
+  };
+
+  # Enable touchpad support (enabled default in most desktopManager).
+  # services.libinput.enable = true;
+
+  programs.firefox.enable = true;
+  programs.xfconf.enable = true;
+  programs.thunar.enable = true;
+  programs.thunar.plugins = with pkgs.xfce; [
+    thunar-archive-plugin
+    thunar-volman
+  ];
+
+  services.udisks2.enable = true;
+  services.gvfs.enable = true;
+  services.tumbler.enable = true;
+
+  fonts.packages = with pkgs; [
+    material-symbols
+  ];
+
+  # List packages installed in system profile.
+  # You can use https://search.nixos.org/ to find more packages (and options).
+  environment.systemPackages = with pkgs; [
+    # LLM context creation
+    inputs.duck-context.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+    socat
+    google-chrome
+    ## for polarity MD
+    webkitgtk_4_1
+    gtk3
+    glib
+    libsoup_3
+
+    #security
+    sops
+    age
+
+    thunderbird
+
+    #3d
+    blender
+
+    #2d
+    inkscape
+
+    #pictures
+    darktable
+    gimp3-with-plugins
+    #video
+    ffmpeg
+
+    #music
+    feishin
+
+    #audio
+    easyeffects
+    pavucontrol
+    vlc
+
+
+    #editors
+    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+    neovim
+
+    filezilla
+    dbeaver-bin
+
+    #cli
+    wget
+    git
+    devenv
+    direnv
+
+    #utilities
+    clinfo
+    file-roller
+    libnotify
+    cava
+    upower
+    lm_sensors
+    xdg-desktop-portal
+    xdg-desktop-portal-gtk
+    xdg-utils
+    wl-mirror
+
+    #tools
+    qalculate-gtk
+    gnumeric
+    feh
+
+    #browser
+    brave
+
+    #Gaming
+    # Vulkan/OpenGL tools
+    vulkan-tools
+    vulkan-validation-layers
+
+    # Wayland/XWayland
+    xwayland
+  ];
+
+  # Some programs need SUID wrappers, can be configured further or are
+  # started in user sessions.
+  # programs.mtr.enable = true;
+  # programs.gnupg.agent = {
+  #   enable = true;
+  #   enableSSHSupport = true;
+  # };
+
+  # List services that you want to enable:
+
+  # Enable the OpenSSH daemon.
+  services.openssh.enable = true;
+  services.openssh.settings = {
+    PermitRootLogin = "no";
+    PasswordAuthentication = true;
+  };
+
+  # Open ports in the firewall.
+  # networking.firewall.allowedTCPPorts = [ ... ];
+  # networking.firewall.allowedUDPPorts = [ ... ];
+  # Or disable the firewall altogether.
+  # networking.firewall.enable = false;
+
+  # Copy the NixOS configuration file and link it from the resulting system
+  # (/run/current-system/configuration.nix). This is useful in case you
+  # accidentally delete configuration.nix.
+  # system.copySystemConfiguration = true;
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+  system.stateVersion = "25.05"; # Did you read the comment?
+
+}
+
+
+=== ./hosts/desk-duck/default.nix ===
+# A staring point is the basic NIXOS configuration generated by the ISO installer.
+# On an existing NIXOS install you can use the following command in your flakes basedir:
+# sudo nixos-generate-config --dir ./hosts/duck-top
+# 
+# Please make sure to change the first couple of lines in your configuration.nix:
+
+# { config, inputs, ouputs, lib, pkgs, ... }:
+#
+# {
+#   imports = [ # Include the results of the hardware scan.
+#     ./hardware-configuration.nix
+#     inputs.home-manager.nixosModules.home-manager
+#   ];
+#   ...
+#
+# Moreover please update the packages option in your user configuration and add the home-manager options:
+
+# users.users = {
+#   ducky = {
+#     isNormalUser = true;
+#     initialPassword = "12345";
+#     extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
+#     packages = [ inputs.home-manager.packages.${pkgs.system}.default ];
+#   };
+# };
+#
+# home-manager = {
+#   useUserPackages = true;
+#   extraSpecialArgs = { inherit inputs outputs; };
+#   users.ducky =
+#     import ../../home/ducky/${config.networking.hostName}.nix;
+# };
+#
+# Please also change your hostname accordingly:
+
+# networking.hostName = "nixos"; # Define your hostname.
+
+{
+  imports = [ ../common ./configuration.nix ];
+
+  extraServices.gaming.enable = true;
+  extraServices.music-production.enable = true;
+  extraServices.podman.enable = true;
+  extraServices.printing.enable = true;
+  extraServices.ovpn.enable = true;
+  extraServices.streaming.enable = true;
+  extraServices.virtualisation.enable = true;
+}
+
+
+=== ./hosts/desk-duck/hardware-configuration.nix ===
+# Do not modify this file!  It was generated by ‘nixos-generate-config’
+# and may be overwritten by future invocations.  Please make changes
+# to /etc/nixos/configuration.nix instead.
+{ config, lib, pkgs, modulesPath, ... }:
+
+{
+  imports =
+    [ (modulesPath + "/installer/scan/not-detected.nix")
+    ];
+
+  boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "ahci" "usbhid" "usb_storage" "sd_mod" ];
+  boot.initrd.kernelModules = [ ];
+  boot.kernelModules = [ "kvm-amd" ];
+  boot.extraModulePackages = [ ];
+
+  fileSystems."/" =
+    { device = "/dev/disk/by-uuid/7e151e28-39fc-4ce6-be57-29caf3c8a587";
+      fsType = "ext4";
+    };
+
+  fileSystems."/boot" =
+    { device = "/dev/disk/by-uuid/872B-51B4";
+      fsType = "vfat";
+      options = [ "fmask=0022" "dmask=0022" ];
+    };
+
+  swapDevices =
+    [ { device = "/dev/disk/by-uuid/a2452a76-f9e0-443e-9284-3caaa7491db7"; }
+    ];
+
+  # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
+  # (the default) this is the recommended approach. When using systemd-networkd it's
+  # still possible to use this option, but it's recommended to use it in conjunction
+  # with explicit per-interface declarations with `networking.interfaces.<interface>.useDHCP`.
+  networking.useDHCP = lib.mkDefault true;
+  # networking.interfaces.enp11s0.useDHCP = lib.mkDefault true;
+  # networking.interfaces.wlp10s0.useDHCP = lib.mkDefault true;
+
+  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+  hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+}
+
+
+=== ./hosts/think-duck/configuration.nix ===
+# Edit this configuration file to define what should be installed on
+# your system. Help is available in the configuration.nix(5) man page, on
+# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
+
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
+
+{
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+    inputs.sops-nix.nixosModules.sops
+  ];
+
+  # Use the systemd-boot EFI boot loader.
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # Use latest kernel.
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+
+  networking.hostName = "think-duck"; # Define your hostname.
+  # Pick only one of the below networking options.
+  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+  networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
+
+  # Set your time zone.
+  time.timeZone = "Europe/Brussels";
+
+  # Configure network proxy if necessary
+  # networking.proxy.default = "http://user:password@proxy:port/";
+  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+
+  # Select internationalisation properties.
+  # i18n.defaultLocale = "en_US.UTF-8";
+  # console = {
+  #   font = "Lat2-Terminus16";
+  #   keyMap = "us";
+  #   useXkbConfig = true; # use xkb.options in tty.
+  # };
+
+  #sops.defaultSopsFile = ../../secrets/hetzner_storage.yaml;
+  #sops.defeaultSopsFormat = "yaml";
+
+  stylix = {
+    enable = true;
+    autoEnable = true;
+    base16Scheme = "${config.xdg.configHome}/duck-colors/grey-duck.yaml";
+    cursor = {
+      package = pkgs.material-cursors;
+      name = "material_cursors";
+      size = 24;
+    };
+    fonts = {
+      sansSerif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font Mono";
+      };
+      serif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font Mono";
+      };
+    };
+    fonts.sizes = {
+      applications = 10;
+      terminal = 13;
+      desktop = 10;
+      popups = 10;
+    };
+
+  };
+
+  # Enable the X11 windowing system.
+  services.xserver = {
+    enable = false;
+  };
+  services.dbus.enable = true;
+  #utilities
+  services.upower.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    xdgOpenUsePortal = true;
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-gtk
+    ];
+  };
+
+  # Ensure Hyprland is installed system-wide
+  programs.hyprland.enable = true;
+
+  environment.sessionVariables = {
+    WLR_NO_HARDWARE_CURSORS = "1";
+    NIXOS_OZONE_WL = "1";
+  };
+
+  programs.zsh.enable = true;
+
+  hardware.graphics = {
+    enable = true; # enables the GPU driver (amdgpu, nvidia, intel, etc.)
+    enable32Bit = true; # optional 32-bit support for Steam/Games
+    #driSupport = true; # enables direct rendering
+    extraPackages = with pkgs; [
+      vulkan-tools
+      vulkan-validation-layers
+      rocmPackages.clr.icd
+    ];
+  };
+  programs.gamescope.enable = true;
+  boot.initrd.kernelModules = [ "amdgpu" ];
+
+  # Configure keymap in X11
+  # services.xserver.xkb.layout = "us";
+  # services.xserver.xkb.options = "eurosign:e,caps:escape";
+
+  # Enable CUPS to print documents.
+  # services.printing.enable = true;
+
+  # Enable sound.
+  # services.pulseaudio.enable = true;
+  # OR
+  security.rtkit.enable = true;
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    #alsa.support32bit = true;
+    pulse.enable = true;
+    jack.enable = true;
+  };
+
+  # Enable touchpad support (enabled default in most desktopManager).
+  # services.libinput.enable = true;
+
+  programs.firefox.enable = true;
+  programs.xfconf.enable = true;
+  programs.thunar.enable = true;
+  programs.thunar.plugins = with pkgs.xfce; [
+    thunar-archive-plugin
+    thunar-volman
+  ];
+
+  services.udisks2.enable = true;
+  services.gvfs.enable = true;
+  services.tumbler.enable = true;
+
+  fonts.packages = with pkgs; [
+    material-symbols
+  ];
+
+  # List packages installed in system profile.
+  # You can use https://search.nixos.org/ to find more packages (and options).
+  environment.systemPackages = with pkgs; [
+    #security
+    sops
+    age
+
+    thunderbird
+
+    #3d
+    blender
+
+    #pictures
+    darktable
+    gimp3-with-plugins
+
+    #audio
+    pavucontrol
+    vlc
+
+    #editors
+    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+    neovim
+
+    filezilla
+    dbeaver-bin
+
+    #cli
+    wget
+    git
+    devenv
+    direnv
+
+    #utilities
+    clinfo
+    file-roller
+    libnotify
+    cava
+    upower
+    lm_sensors
+    xdg-desktop-portal
+    xdg-desktop-portal-gtk
+    xdg-utils
+
+    #tools
+    qalculate-gtk
+
+    #browser
+    brave
+
+    #Gaming
+    # Vulkan/OpenGL tools
+    vulkan-tools
+    vulkan-validation-layers
+
+    # Wayland/XWayland
+    xwayland
+  ];
+
+  # Some programs need SUID wrappers, can be configured further or are
+  # started in user sessions.
+  # programs.mtr.enable = true;
+  # programs.gnupg.agent = {
+  #   enable = true;
+  #   enableSSHSupport = true;
+  # };
+
+  # List services that you want to enable:
+
+  # Enable the OpenSSH daemon.
+  services.openssh.enable = true;
+  services.openssh.settings = {
+    PermitRootLogin = "no";
+    PasswordAuthentication = true;
+  };
+
+  # Open ports in the firewall.
+  # networking.firewall.allowedTCPPorts = [ ... ];
+  # networking.firewall.allowedUDPPorts = [ ... ];
+  # Or disable the firewall altogether.
+  # networking.firewall.enable = false;
+
+  # Copy the NixOS configuration file and link it from the resulting system
+  # (/run/current-system/configuration.nix). This is useful in case you
+  # accidentally delete configuration.nix.
+  # system.copySystemConfiguration = true;
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+  system.stateVersion = "25.05"; # Did you read the comment?
+
+}
+
+
+=== ./hosts/think-duck/default.nix ===
+# A staring point is the basic NIXOS configuration generated by the ISO installer.
+# On an existing NIXOS install you can use the following command in your flakes basedir:
+# sudo nixos-generate-config --dir ./hosts/duck-top
+# 
+# Please make sure to change the first couple of lines in your configuration.nix:
+
+# { config, inputs, ouputs, lib, pkgs, ... }:
+#
+# {
+#   imports = [ # Include the results of the hardware scan.
+#     ./hardware-configuration.nix
+#     inputs.home-manager.nixosModules.home-manager
+#   ];
+#   ...
+#
+# Moreover please update the packages option in your user configuration and add the home-manager options:
+
+# users.users = {
+#   ducky = {
+#     isNormalUser = true;
+#     initialPassword = "12345";
+#     extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
+#     packages = [ inputs.home-manager.packages.${pkgs.system}.default ];
+#   };
+# };
+#
+# home-manager = {
+#   useUserPackages = true;
+#   extraSpecialArgs = { inherit inputs outputs; };
+#   users.ducky =
+#     import ../../home/ducky/${config.networking.hostName}.nix;
+# };
+#
+# Please also change your hostname accordingly:
+
+# networking.hostName = "nixos"; # Define your hostname.
+
+{
+  imports = [ ../common ./configuration.nix ];
+
+  extraServices.gaming.enable = true;
+  extraServices.music-production.enable = false;
+  extraServices.podman.enable = true;
+  extraServices.printing.enable = true;
+  extraServices.ovpn.enable = true;
+  extraServices.streaming.enable = false;
+  extraServices.virtualisation.enable = false;
+}
+
+
+=== ./hosts/think-duck/hardware-configuration.nix ===
+# Do not modify this file!  It was generated by ‘nixos-generate-config’
+# and may be overwritten by future invocations.  Please make changes
+# to /etc/nixos/configuration.nix instead.
+{ config, lib, pkgs, modulesPath, ... }:
+
+{
+  imports =
+    [ (modulesPath + "/installer/scan/not-detected.nix")
+    ];
+
+  boot.initrd.availableKernelModules = [ "xhci_pci" "nvme" "usb_storage" "sd_mod" "sdhci_pci" ];
+  boot.initrd.kernelModules = [ ];
+  boot.kernelModules = [ "kvm-intel" ];
+  boot.extraModulePackages = [ ];
+
+  fileSystems."/" =
+    { device = "/dev/disk/by-uuid/9f53e77e-a05a-47e3-a1e3-d1b9a761c88c";
+      fsType = "ext4";
+    };
+
+  fileSystems."/boot" =
+    { device = "/dev/disk/by-uuid/A148-8F26";
+      fsType = "vfat";
+      options = [ "fmask=0022" "dmask=0022" ];
+    };
+
+  swapDevices = [ ];
+
+  # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
+  # (the default) this is the recommended approach. When using systemd-networkd it's
+  # still possible to use this option, but it's recommended to use it in conjunction
+  # with explicit per-interface declarations with `networking.interfaces.<interface>.useDHCP`.
+  networking.useDHCP = lib.mkDefault true;
+  # networking.interfaces.enp0s31f6.useDHCP = lib.mkDefault true;
+  # networking.interfaces.wlp0s20f3.useDHCP = lib.mkDefault true;
+
+  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+  hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+}
+
+
+=== ./overlays/default.nix ===
+{ inputs, ... }:
+{
+  # This one brings our custom packages from the 'pkgs' directory
+  additions = final: _prev: import ../pkgs { pkgs = final; };
+
+  # This one contains whatever you want to overlay
+  # You can change versions, add patches, set compilation flags, anything really.
+  # https://nixos.wiki/wiki/Overlays
+  modifications = final: prev: {
+    osm-gps-map = prev.osm-gps-map.overrideAttrs (oldAttrs: {
+      nativeBuildInputs = (oldAttrs.nativeBuildInputs or [ ]) ++ [
+        prev.autoreconfHook
+        prev.autoconf-archive # Provides AX_IS_RELEASE macro
+        prev.gtk-doc
+      ];
+    });
+    # example = prev.example.overrideAttrs (oldAttrs: rec {
+    # ...
+    # });
+  };
+
+  stable-packages = final: _prev: {
+    stable = import inputs.nixpkgs-stable {
+      system = final.system;
+      config.allowUnfree = true;
+    };
+  };
+}
+
+
+=== ./pkgs/default.nix ===
+{ pkgs, ... }:
+{
+  # Define your custom packages here
+  #  my-package = pkgs.callPackage ./my-package {};
+}
+
+
+=== ./pkgs/vst3-plugins.nix ===
+{ pkgs }:
+
+let
+  patchVst3 =
+    {
+      name,
+      sha256,
+      file ? name, # bundle name on disk, may contain spaces
+      extraLibs ? [ ],
+    }:
+    let
+      commonLibs = with pkgs; [
+        fontconfig
+        freetype
+        stdenv.cc.cc.lib
+      ];
+      allLibs = commonLibs ++ extraLibs;
+      soDir = "$out/lib/vst3/${file}.vst3/Contents/x86_64-linux";
+    in
+    pkgs.stdenv.mkDerivation {
+      inherit name;
+      src = pkgs.requireFile {
+        name = "${name}.so";
+        inherit sha256;
+        message = ''
+          This plugin is not in the Nix store. Run:
+            cp "$HOME/.vst3/${file}.vst3/Contents/x86_64-linux/${file}.so" /tmp/${name}.so
+            nix-store --add-fixed sha256 /tmp/${name}.so
+        '';
+      };
+
+      nativeBuildInputs = [ pkgs.patchelf ];
+      buildInputs = allLibs;
+
+      unpackPhase = "true"; # skip — src is a single .so file
+
+      installPhase = ''
+        mkdir -p "${soDir}"
+        cp $src "${soDir}/${file}.so"
+        chmod +w "${soDir}/${file}.so"
+        patchelf \
+          --set-rpath "${pkgs.lib.makeLibraryPath allLibs}" \
+          "${soDir}/${file}.so"
+      '';
+    };
+
+  # Venn Audio plugins are built with JUCE, which dlopen()s X11/GL at runtime,
+  # so these don't show up in ldd but must be on the rpath.
+  vennLibs = with pkgs; [
+    xorg.libX11
+    xorg.libXext
+    xorg.libXrandr
+    xorg.libXinerama
+    xorg.libXcursor
+    xorg.libXrender
+    libGL
+    alsa-lib
+    curl
+  ];
+
+  venn =
+    name: sha256:
+    patchVst3 {
+      inherit name sha256;
+      extraLibs = vennLibs;
+    };
+in
+{
+  Polarity-MD = patchVst3 {
+    name = "Polarity-MD";
+    sha256 = "4db8f0a0e3b2db0725452ed0f06aaeeb497e49a865d81fda1b6ff2d75ea80f18";
+  };
+
+  Polarity-SC-Dark = patchVst3 {
+    name = "Polarity-SC-Dark";
+    sha256 = "4a7a8db99f555cc97169a65b8f43c44d42775302052238ef99719a14d1e50832";
+    extraLibs = with pkgs; [
+      wayland
+      libxcb-wm
+      xorg.libxcb
+      xorg.libX11
+      libGL
+    ];
+  };
+
+  Serum2 = patchVst3 {
+    name = "Serum2";
+    sha256 = "404ac55e1d534501bd2b361d9e83e43a6e7c66e4d180ae4f63073fb9c2e2df9b";
+    extraLibs = with pkgs; [
+      xorg.libSM
+      xorg.libICE
+      xorg.libX11
+      xorg.libXext
+      xorg.libxcb
+      xorg.xcbutil
+      xorg.xcbutilcursor
+      xorg.xcbutilkeysyms
+      libxkbcommon
+      glib
+      cairo
+      pango
+      harfbuzz
+      expat
+      openssl
+      curl
+    ];
+  };
+
+  # ── Venn Audio Free Suite ──────────────────────────────────────────
+  # Paste the hashes printed by the hash loop (step 2).
+  FreeComp = venn "FreeComp" "d528e0478b67969326111672495946810580e752580bc1543b82f6124b4c776e";
+  FreeEQ = venn "FreeEQ" "347cd644502210675b06044cddd259621282bb188b2bff381961b5f4cff0959d";
+  FreeStrip = venn "FreeStrip" "94522af78de9effc108efa8dc96485b14e3aee2230edb244228f5903e004cc40";
+  FreeClip2 = venn "FreeClip2" "9d07afb59e6dffb71677b4803fd6683b8b7bd7e63fd6a4a4d90ea1f4370764dd";
+  FreeDelay = venn "FreeDelay" "7d599a66aa201efe98641060a03fcaa4e0bfe777229d372e53eff21f576f34b9";
+  FreeGain = venn "FreeGain" "4303debe1b2bc0b5ef80fee51b43be433dae63319ce7b3308ed9cac189c57ccb";
+  FreeGate = venn "FreeGate" "b6a43314fe4bd064e21a26bbc8f58938f816b17d1cfbb2524d6f955a5c723437";
+  FreeConvolve = venn "FreeConvolve" "29f4780770d6bf9a68334b8baf090d5066a6857d0b2629209bea92427de400cd";
+  FreeMeter = venn "FreeMeter" "dc2eb8cad0106b9c941ee0a6d9c516f050ecdd580debbc543072aebb73dc816c";
+  FreeReverb = venn "FreeReverb" "9de1f895674abcfcdac79e9ac76ab72964ad7bf30bb2c29538c5d2daa88f5ad9";
+  FreeCrush = venn "FreeCrush" "f92bdf6cfd13fc86980953804a0d94b94e1e9c683097e482fe74ef9a6b2d71af";
+}
+
+
