@@ -1,18 +1,8 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-with lib;
-let
-  cfg = config.extraServices.podman;
-in
-{
-  options.extraServices.podman.enable = mkEnableOption "enable podman";
-  config = mkIf cfg.enable {
-    virtualisation = {
-      podman = {
+  flake.modules.nixos.podman =
+    { pkgs, ... }:
+    {
+      virtualisation.podman = {
         enable = true;
         dockerCompat = true;
         autoPrune = {
@@ -25,7 +15,7 @@ in
         };
         defaultNetwork.settings.dns_enabled = true;
       };
+
+      environment.systemPackages = with pkgs; [ podman-compose ];
     };
-    environment.systemPackages = with pkgs; [ podman-compose ];
-  };
 }

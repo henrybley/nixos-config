@@ -10,12 +10,7 @@
   imports = [
     ./users
     ./extraServices
-    inputs.home-manager.nixosModules.home-manager
   ];
-  home-manager = {
-    useUserPackages = true;
-    extraSpecialArgs = { inherit inputs outputs; };
-  };
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
 

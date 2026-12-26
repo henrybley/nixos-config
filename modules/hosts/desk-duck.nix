@@ -7,6 +7,10 @@ in
     specialArgs = { inherit inputs outputs; };
     modules = [
       ../../hosts/desk-duck
+      config.flake.modules.nixos.gaming
+      config.flake.modules.nixos.podman
+      config.flake.modules.nixos.printing
+      config.flake.modules.nixos.virtualisation
       config.flake.modules.nixos.streaming
       inputs.stylix.nixosModules.stylix
       inputs.musnix.nixosModules.musnix

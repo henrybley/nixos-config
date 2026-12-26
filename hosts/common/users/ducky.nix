@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   inputs,
   ...
@@ -25,5 +24,4 @@
     ];
     packages = [ inputs.home-manager.packages.${pkgs.system}.default ];
   };
-  home-manager.users.ducky = import ../../../home/ducky/${config.networking.hostName}.nix;
 }
