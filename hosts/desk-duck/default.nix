@@ -38,6 +38,5 @@
 {
   imports = [ ../common ./configuration.nix ];
 
-  extraServices.gaming.enable = true;
   extraServices.music-production.enable = true;
 }
