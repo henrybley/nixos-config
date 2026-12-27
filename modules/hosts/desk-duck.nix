@@ -10,6 +10,7 @@
       config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.cli-tools
       config.flake.modules.nixos.creative
+      config.flake.modules.nixos.desktop-apps
       config.flake.modules.nixos.dev-tools
       config.flake.modules.nixos.ducky
       config.flake.modules.nixos.gaming

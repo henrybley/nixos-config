@@ -77,7 +77,6 @@
     glib
     libsoup_3
 
-    thunderbird
 
     #3d
 
@@ -87,24 +86,17 @@
     #video
 
     #music
-    feishin
 
     #audio
-    vlc
 
     #editors
 
-    filezilla
 
     #cli
 
     #utilities
-    cava
 
     #tools
-    qalculate-gtk
-    gnumeric
-    feh
 
     #browser
 
