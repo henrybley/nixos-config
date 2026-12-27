@@ -1,4 +1,14 @@
 {
+  flake.modules.nixos.cli-tools =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = with pkgs; [
+        lm_sensors
+        socat
+        vim
+        wget
+      ];
+    };
   flake.modules.homeManager.cli-tools =
     { pkgs, ... }:
     {

@@ -73,7 +73,6 @@
     # LLM context creation
     inputs.duck-context.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-    socat
     ## for polarity MD
     webkitgtk_4_1
     gtk3
@@ -101,21 +100,18 @@
     vlc
 
     #editors
-    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     neovim
 
     filezilla
     dbeaver-bin
 
     #cli
-    wget
     git
     devenv
     direnv
 
     #utilities
     cava
-    lm_sensors
 
     #tools
     qalculate-gtk

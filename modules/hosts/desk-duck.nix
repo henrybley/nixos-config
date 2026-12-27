@@ -8,6 +8,7 @@
       config.flake.modules.nixos.boot
       config.flake.modules.nixos.browsers
       config.flake.modules.nixos.bluetooth
+      config.flake.modules.nixos.cli-tools
       config.flake.modules.nixos.ducky
       config.flake.modules.nixos.gaming
       config.flake.modules.nixos.firejail
