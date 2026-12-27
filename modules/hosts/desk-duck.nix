@@ -11,6 +11,7 @@
       boot.kernelParams = [ "fbcon=rotate:2" ]; # the console is upside down
       boot.initrd.kernelModules = [ "amdgpu" ];
       hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ]; # OpenCL on AMD
+      powerManagement.cpuFreqGovernor = "performance"; # steady speed for audio
 
       system.stateVersion = "25.05"; # Do not change
     };

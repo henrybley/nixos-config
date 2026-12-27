@@ -114,10 +114,7 @@
 
       # Ensure audio group exists and has proper permissions
       users.groups.audio = { };
-
-      # CPU governor for consistent performance
-      powerManagement.cpuFreqGovernor = "performance";
-
+      
       # Additional services that can help with audio production
       services.udev.extraRules = ''
         # Increase priority for audio interfaces
