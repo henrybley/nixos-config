@@ -1,21 +1,48 @@
 { config, inputs, ... }:
 {
+  # Settings that only apply to this machine
+  flake.modules.nixos.desk-duck =
+    { pkgs, ... }:
+    {
+      imports = [ ../../hosts/desk-duck/hardware-configuration.nix ];
+
+      networking.hostName = "desk-duck";
+
+      boot.kernelParams = [ "fbcon=rotate:2" ]; # the console is upside down
+      boot.initrd.kernelModules = [ "amdgpu" ];
+      hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ]; # OpenCL on AMD
+
+      extraServices.music-production.enable = true;
+
+      # Libraries for the Polarity MD plugin. Move these to music-production
+      # when that is migrated.
+      environment.systemPackages = with pkgs; [
+        glib
+        gtk3
+        libsoup_3
+        webkitgtk_4_1
+      ];
+
+      system.stateVersion = "25.05"; # Do not change
+    };
+
   flake.nixosConfigurations.desk-duck = inputs.nixpkgs.lib.nixosSystem {
     specialArgs = { inherit inputs; };
     modules = [
-      ../../hosts/desk-duck
+      ../../hosts/common/extraServices/music-production.nix
       config.flake.modules.nixos.audio
+      config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.boot
       config.flake.modules.nixos.browsers
-      config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.cli-tools
       config.flake.modules.nixos.creative
+      config.flake.modules.nixos.desk-duck
       config.flake.modules.nixos.desktop-apps
       config.flake.modules.nixos.dev-tools
       config.flake.modules.nixos.ducky
-      config.flake.modules.nixos.gaming
       config.flake.modules.nixos.firejail
       config.flake.modules.nixos.fonts
+      config.flake.modules.nixos.gaming
       config.flake.modules.nixos.graphics
       config.flake.modules.nixos.hyprland
       config.flake.modules.nixos.locale
