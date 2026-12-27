@@ -14,8 +14,8 @@ in
       config.flake.modules.nixos.nixpkgs
       config.flake.modules.nixos.podman
       config.flake.modules.nixos.printing
-      config.flake.modules.nixos.virtualisation
       config.flake.modules.nixos.streaming
+      config.flake.modules.nixos.virtualisation
       config.flake.modules.nixos.zsh
       inputs.stylix.nixosModules.stylix
       inputs.musnix.nixosModules.musnix
