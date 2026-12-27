@@ -46,18 +46,9 @@
   # };
 
   # Enable the X11 windowing system.
-  services.xserver = {
-    enable = false;
-  };
-  services.dbus.enable = true;
+  
   #utilities
-  services.upower.enable = true;
 
-  environment.sessionVariables = {
-    OZONE_PLATFORM = "x11";
-    WLR_NO_HARDWARE_CURSORS = "1";
-    NIXOS_OZONE_WL = "1";
-  };
 
   #sandbox applicatins
   programs.firejail.enable = true;
@@ -170,12 +161,8 @@
     #utilities
     clinfo
     file-roller
-    libnotify
     cava
-    upower
     lm_sensors
-    xdg-utils
-    wl-mirror
 
     #tools
     qalculate-gtk
@@ -191,7 +178,6 @@
     vulkan-validation-layers
 
     # Wayland/XWayland
-    xwayland
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
