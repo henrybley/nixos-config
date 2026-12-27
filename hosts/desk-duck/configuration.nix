@@ -23,7 +23,6 @@
   # Use latest kernel.
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
   boot.kernelParams = [ "fbcon=rotate:2" ];
-  services.displayManager.ly.enable = true;
 
   networking.hostName = "desk-duck"; # Define your hostname.
   # Pick only one of the below networking options.
