@@ -7,6 +7,7 @@ in
     specialArgs = { inherit inputs outputs; };
     modules = [
       ../../hosts/desk-duck
+      config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.gaming
       config.flake.modules.nixos.nix
       config.flake.modules.nixos.nixpkgs

@@ -11,8 +11,6 @@
     ./users
     ./extraServices
   ];
-  hardware.bluetooth.enable = true;
-  hardware.bluetooth.powerOnBoot = true;
 
   users.defaultUserShell = pkgs.zsh;
 }
