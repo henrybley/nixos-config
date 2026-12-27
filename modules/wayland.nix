@@ -1,4 +1,21 @@
 {
+  flake.modules.nixos.wayland =
+    { pkgs, ... }:
+    {
+      services.upower.enable = true;
+
+      environment.sessionVariables = {
+        OZONE_PLATFORM = "x11";
+        WLR_NO_HARDWARE_CURSORS = "1";
+        NIXOS_OZONE_WL = "1";
+      };
+
+      environment.systemPackages = with pkgs; [
+        libnotify
+        wl-mirror
+        xwayland
+      ];
+    };
   flake.modules.homeManager.wayland =
     { pkgs, ... }:
     {

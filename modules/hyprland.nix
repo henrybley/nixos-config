@@ -1,4 +1,22 @@
 {
+  flake.modules.nixos.hyprland =
+    { pkgs, ... }:
+    {
+      programs.hyprland = {
+        enable = true;
+        withUWSM = true;
+      };
+
+      xdg.portal = {
+        enable = true;
+        extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+        config.hyprland.default = [
+          "hyprland"
+          "gtk"
+        ];
+      };
+    };
+
   flake.modules.homeManager.hyprland =
     { config, ... }:
     {

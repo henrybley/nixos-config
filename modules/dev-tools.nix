@@ -1,4 +1,19 @@
+{ inputs, ... }:
 {
+  flake.modules.nixos.dev-tools =
+    { pkgs, ... }:
+    {
+      # Runs prebuilt binaries that expect a normal Linux layout
+      programs.nix-ld.enable = true;
+
+      environment.systemPackages = with pkgs; [
+        dbeaver-bin
+        devenv
+        direnv
+        git
+        inputs.duck-context.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ];
+    };
   flake.modules.homeManager.dev-tools =
     { pkgs, ... }:
     {
