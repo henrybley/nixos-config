@@ -3,7 +3,6 @@
   imports = [
     ../common
     ../features/cli
-    ../features/develop
     ./home.nix
   ];
 
