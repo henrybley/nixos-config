@@ -15,6 +15,7 @@ in
       config.flake.modules.nixos.printing
       config.flake.modules.nixos.virtualisation
       config.flake.modules.nixos.streaming
+      config.flake.modules.nixos.zsh
       inputs.stylix.nixosModules.stylix
       inputs.musnix.nixosModules.musnix
       inputs.home-manager.nixosModules.home-manager

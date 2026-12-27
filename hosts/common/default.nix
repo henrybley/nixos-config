@@ -11,6 +11,4 @@
     ./users
     ./extraServices
   ];
-
-  users.defaultUserShell = pkgs.zsh;
 }
