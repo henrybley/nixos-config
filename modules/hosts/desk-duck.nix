@@ -4,8 +4,8 @@
   flake.modules.nixos.desk-duck =
     { pkgs, ... }:
     {
-      imports = [ ../../hosts/desk-duck/hardware-configuration.nix ];
-
+      imports = [ ./_desk-duck/hardware-configuration.nix ];
+      
       networking.hostName = "desk-duck";
 
       boot.kernelParams = [ "fbcon=rotate:2" ]; # the console is upside down
