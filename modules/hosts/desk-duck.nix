@@ -8,6 +8,7 @@ in
     modules = [
       ../../hosts/desk-duck
       config.flake.modules.nixos.bluetooth
+      config.flake.modules.nixos.ducky
       config.flake.modules.nixos.gaming
       config.flake.modules.nixos.nix
       config.flake.modules.nixos.nixpkgs
@@ -29,6 +30,7 @@ in
             config.flake.modules.homeManager.cli-tools
             config.flake.modules.homeManager.dev-tools
             config.flake.modules.homeManager.duckshell
+            config.flake.modules.homeManager.ducky
             config.flake.modules.homeManager.fonts
             config.flake.modules.homeManager.fzf
             config.flake.modules.homeManager.git
