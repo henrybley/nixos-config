@@ -8,6 +8,7 @@ in
     modules = [
       ../../hosts/desk-duck
       config.flake.modules.nixos.gaming
+      config.flake.modules.nixos.nixpkgs
       config.flake.modules.nixos.podman
       config.flake.modules.nixos.printing
       config.flake.modules.nixos.virtualisation
@@ -31,6 +32,7 @@ in
             config.flake.modules.homeManager.hyprland
             config.flake.modules.homeManager.intellij
             config.flake.modules.homeManager.kitty
+            config.flake.modules.homeManager.nixpkgs
             config.flake.modules.homeManager.nvim
             config.flake.modules.homeManager.rclone
             config.flake.modules.homeManager.streaming
