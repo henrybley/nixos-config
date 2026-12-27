@@ -27,7 +27,6 @@
     };
 
   flake.nixosConfigurations.desk-duck = inputs.nixpkgs.lib.nixosSystem {
-    specialArgs = { inherit inputs; };
     modules = [
       ../../hosts/common/extraServices/music-production.nix
       config.flake.modules.nixos.audio
@@ -64,7 +63,6 @@
       inputs.home-manager.nixosModules.home-manager
       {
         home-manager.useUserPackages = true;
-        home-manager.extraSpecialArgs = { inherit inputs; };
         home-manager.users.ducky = {
           imports = [
             config.flake.modules.homeManager.cli-tools
