@@ -1,23 +1,15 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-with lib;
-let
-  cfg = config.features.cli.zsh;
-in
-{
-  options.features.cli.zsh.enable = mkEnableOption "enable extended zsh configuration";
-
-  config = mkIf cfg.enable {
+  flake.modules.homeManager.zsh = {
     programs.zsh = {
       enable = true;
       prezto.caseSensitive = false;
       enableCompletion = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
+      shellAliases = {
+        work-on = "sudo systemctl start openvpn-liftoff_vpn.service";
+        work-off = "sudo systemctl stop openvpn-liftoff_vpn.service";
+      };
       initContent = ''
         setopt aliases
         setopt autocd # auto cd when only path is entered

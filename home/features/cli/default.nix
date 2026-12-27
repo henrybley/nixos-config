@@ -2,7 +2,6 @@
 {
   imports = [
     ./kitty.nix
-    ./zsh.nix
     ./fzf.nix
   ];
 

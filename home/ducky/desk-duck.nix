@@ -11,7 +11,6 @@
     cli = {
       kitty.enable = true;
       fzf.enable = true;
-      zsh.enable = true;
     };
   };
 
