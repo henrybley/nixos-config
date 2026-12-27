@@ -22,7 +22,20 @@ in
           imports = [
             ../../home/ducky/desk-duck.nix
             inputs.duckshell.homeManagerModules.default
+            config.flake.modules.homeManager.cli-tools
+            config.flake.modules.homeManager.dev-tools
+            config.flake.modules.homeManager.duckshell
+            config.flake.modules.homeManager.fonts
+            config.flake.modules.homeManager.fzf
+            config.flake.modules.homeManager.git
+            config.flake.modules.homeManager.hyprland
+            config.flake.modules.homeManager.intellij
+            config.flake.modules.homeManager.kitty
+            config.flake.modules.homeManager.nvim
+            config.flake.modules.homeManager.rclone
             config.flake.modules.homeManager.streaming
+            config.flake.modules.homeManager.wayland
+            config.flake.modules.homeManager.zsh
           ];
         };
       }
