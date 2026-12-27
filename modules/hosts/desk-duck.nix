@@ -25,6 +25,7 @@ in
             config.flake.modules.homeManager.duckshell
             config.flake.modules.homeManager.fonts
             config.flake.modules.homeManager.git
+            config.flake.modules.homeManager.hyprland
             config.flake.modules.homeManager.intellij
             config.flake.modules.homeManager.rclone
             config.flake.modules.homeManager.streaming

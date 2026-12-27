@@ -4,7 +4,6 @@
     ../common
     ../features/cli
     ../features/develop
-    ../features/desktop
     ./home.nix
   ];
 
@@ -14,9 +13,6 @@
       kitty.enable = true;
       fzf.enable = true;
       zsh.enable = true;
-    };
-    desktop = {
-      hyprland.enable = true;
     };
   };
 
