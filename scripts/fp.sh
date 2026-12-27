@@ -7,10 +7,13 @@
 #   check                 compare with the baseline: SAME / ORDER ONLY / DIFFERENT
 #                         (ORDER ONLY also covers packages that were listed twice)
 #   left '<regex>' [folder...]
-#                         find leftovers; searches home and hosts by default
+#                         find leftovers; by default searches flake.nix, home,
+#                         hosts, modules, overlays and pkgs, without think-duck
 #   step '<regex>' '<msg>' [folder...]
 #                         stage, left, check, build and commit. On ORDER ONLY it
-#                         commits only if orderproof passes, then runs baseline
+#                         commits only if orderproof passes, then runs baseline.
+#                         Only stages home, hosts and modules: git add changes to
+#                         flake.nix, flake.lock, overlays, pkgs, scripts yourself
 #   orderproof            prove that a reorder left the packages identical
 #   why                   after DIFFERENT: show what changed
 #   account               print the user's shell, home, groups and SSH keys
@@ -123,11 +126,12 @@ why() {
   nix run nixpkgs#nix-diff -- "$(command cat "${FP}.sorted")" "$(command cat "${FP}.last")"
 }
 
-# Ignores think-duck, which will be reinstalled.
+# Ignores think-duck, which will be reinstalled. Doesn't search scripts by
+# default, because this file would match its own examples.
 left() {
   local re="$1"
   shift
-  [ "$#" -gt 0 ] || set -- home hosts
+  [ "$#" -gt 0 ] || set -- flake.nix home hosts modules overlays pkgs
   if git -C "$FP_REPO" --no-pager grep -nE "$re" -- "$@" \
     ':!home/ducky/think-duck.nix' ':!hosts/think-duck'; then
     echo "LEFTOVERS (above)"
