@@ -17,6 +17,7 @@
       config.flake.modules.nixos.networking
       config.flake.modules.nixos.nix
       config.flake.modules.nixos.nixpkgs
+      config.flake.modules.nixos.openssh
       config.flake.modules.nixos.podman
       config.flake.modules.nixos.printing
       config.flake.modules.nixos.streaming
