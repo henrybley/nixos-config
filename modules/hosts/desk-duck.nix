@@ -11,24 +11,13 @@
       boot.kernelParams = [ "fbcon=rotate:2" ]; # the console is upside down
       boot.initrd.kernelModules = [ "amdgpu" ];
       hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ]; # OpenCL on AMD
-
-      extraServices.music-production.enable = true;
-
-      # Libraries for the Polarity MD plugin. Move these to music-production
-      # when that is migrated.
-      environment.systemPackages = with pkgs; [
-        glib
-        gtk3
-        libsoup_3
-        webkitgtk_4_1
-      ];
+      powerManagement.cpuFreqGovernor = "performance"; # steady speed for audio
 
       system.stateVersion = "25.05"; # Do not change
     };
 
   flake.nixosConfigurations.desk-duck = inputs.nixpkgs.lib.nixosSystem {
     modules = [
-      ../../hosts/common/extraServices/music-production.nix
       config.flake.modules.nixos.audio
       config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.boot
@@ -46,6 +35,7 @@
       config.flake.modules.nixos.hyprland
       config.flake.modules.nixos.locale
       config.flake.modules.nixos.ly
+      config.flake.modules.nixos.music-production
       config.flake.modules.nixos.networking
       config.flake.modules.nixos.nix
       config.flake.modules.nixos.nixpkgs
@@ -59,7 +49,6 @@
       config.flake.modules.nixos.virtualisation
       config.flake.modules.nixos.wayland
       config.flake.modules.nixos.zsh
-      inputs.musnix.nixosModules.musnix
       inputs.home-manager.nixosModules.home-manager
       {
         home-manager.useUserPackages = true;

@@ -1,45 +1,24 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-with lib;
-let
-  cfg = config.extraServices.music-production;
-
-  # Helper function for plugin paths (from musnix documentation)
-  makePluginPath =
-    format:
-    (makeSearchPath format [
-      "$HOME/.nix-profile/lib"
-      "/run/current-system/sw/lib"
-      "/etc/profiles/per-user/$USER/lib"
-    ])
-    + ":$HOME/.${format}";
-  vstPlugins = import ../../../pkgs/vst3-plugins.nix { inherit pkgs; };
-in
-{
-  options.extraServices.music-production = {
-    enable = mkEnableOption "Enable Music Production";
-  };
-
-  config = mkMerge [
-    (mkIf cfg.enable {
-      # Only set musnix options if musnix module is available
-      # This will silently do nothing if musnix isn't imported
-      musnix = mkIf (hasAttr "musnix" options) {
-        enable = true;
-        kernel.realtime = true;
-        das_watchdog.enable = true;
-        rtirq.enable = true;
-      };
-
+    flake.modules.nixos.music-production =
+    { lib, pkgs, ... }:
+    let
+      # Helper function for plugin paths
+      makePluginPath =
+        format:
+        (lib.makeSearchPath format [
+          "$HOME/.nix-profile/lib"
+          "/run/current-system/sw/lib"
+          "/etc/profiles/per-user/$USER/lib"
+        ])
+        + ":$HOME/.${format}";
+      vstPlugins = import ../pkgs/vst3-plugins.nix { inherit pkgs; };
+    in
+    {
       environment.systemPackages = with pkgs; [
         # audio metering
         openmeters
 
-        #DJing
+        # DJing
         mixxx
 
         # DAW
@@ -68,6 +47,12 @@ in
         vstPlugins.FreeMeter
         vstPlugins.FreeReverb
         vstPlugins.FreeCrush
+        
+        # Libraries for the Polarity MD plugin
+        glib
+        gtk3
+        libsoup_3
+        webkitgtk_4_1
 
         # Effects and Processing
         calf
@@ -78,7 +63,6 @@ in
         # Audio utilities
         qjackctl
         helvum
-        pavucontrol
 
         # Plugin hosts and utilities
         carla
@@ -90,13 +74,13 @@ in
 
       # Enhanced environment variables for plugin discovery
       environment.variables = {
-        DSSI_PATH = mkDefault (makePluginPath "dssi");
-        LADSPA_PATH = mkDefault (makePluginPath "ladspa");
-        LV2_PATH = mkDefault (makePluginPath "lv2");
-        LXVST_PATH = mkDefault (makePluginPath "lxvst");
-        VST_PATH = mkDefault (makePluginPath "vst");
-        VST3_PATH = mkDefault (makePluginPath "vst3");
-        CLAP_PATH = mkDefault (makePluginPath "clap");
+        DSSI_PATH = lib.mkDefault (makePluginPath "dssi");
+        LADSPA_PATH = lib.mkDefault (makePluginPath "ladspa");
+        LV2_PATH = lib.mkDefault (makePluginPath "lv2");
+        LXVST_PATH = lib.mkDefault (makePluginPath "lxvst");
+        VST_PATH = lib.mkDefault (makePluginPath "vst");
+        VST3_PATH = lib.mkDefault (makePluginPath "vst3");
+        CLAP_PATH = lib.mkDefault (makePluginPath "clap");
       };
 
       # Additional audio-specific system configuration
@@ -127,17 +111,10 @@ in
         }
       ];
 
-      # Ensure audio group exists and has proper permissions
-      users.groups.audio = { };
-
-      # CPU governor for consistent performance
-      powerManagement.cpuFreqGovernor = "performance";
-
       # Additional services that can help with audio production
       services.udev.extraRules = ''
         # Increase priority for audio interfaces
         SUBSYSTEM=="usb", ATTRS{idVendor}=="*", ATTRS{idProduct}=="*", TAG+="uaccess"
       '';
-    })
-  ];
+    };
 }
