@@ -74,7 +74,6 @@
           ];
 
           home.stateVersion = "24.05"; # Do not change
-          wayland.windowManager.hyprland.settings.monitor = [ ",preferred,auto,auto" ];
         };
       }
     ];
