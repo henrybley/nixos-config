@@ -6,7 +6,7 @@
         blender
         darktable
         ffmpeg
-        gimp3-with-plugins
+        gimp-with-plugins
         inkscape
       ];
     };
