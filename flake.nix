@@ -19,7 +19,6 @@
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    musnix.url = "github:musnix/musnix";
     nvim-config = {
       url = "git+https://github.com/henrybley/nvim.git";
       flake = false;
