@@ -5,7 +5,7 @@
     { pkgs, ... }:
     {
       imports = [ ./_desk-duck/hardware-configuration.nix ];
-      
+
       networking.hostName = "desk-duck";
 
       boot.kernelParams = [ "fbcon=rotate:2" ]; # the console is upside down
@@ -51,6 +51,7 @@
       config.flake.modules.nixos.zsh
       inputs.home-manager.nixosModules.home-manager
       {
+        home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
         home-manager.users.ducky = {
           imports = [
@@ -64,7 +65,6 @@
             config.flake.modules.homeManager.intellij
             config.flake.modules.homeManager.kitty
             config.flake.modules.homeManager.nix
-            config.flake.modules.homeManager.nixpkgs
             config.flake.modules.homeManager.nvim
             config.flake.modules.homeManager.rclone
             config.flake.modules.homeManager.streaming
@@ -74,7 +74,6 @@
           ];
 
           home.stateVersion = "24.05"; # Do not change
-          wayland.windowManager.hyprland.settings.monitor = [ ",preferred,auto,auto" ];
         };
       }
     ];

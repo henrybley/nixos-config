@@ -110,11 +110,5 @@
           value = "99999";
         }
       ];
-
-      # Additional services that can help with audio production
-      services.udev.extraRules = ''
-        # Increase priority for audio interfaces
-        SUBSYSTEM=="usb", ATTRS{idVendor}=="*", ATTRS{idProduct}=="*", TAG+="uaccess"
-      '';
     };
 }

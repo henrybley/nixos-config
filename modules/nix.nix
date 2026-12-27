@@ -28,7 +28,6 @@
             ]
           )
         );
-        nixPath = [ "/etc/nix/path" ];
       };
 
       systemd.services.nix-gc.serviceConfig = {

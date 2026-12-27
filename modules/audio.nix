@@ -8,12 +8,12 @@
         enable = true;
         alsa.enable = true;
         pulse.enable = true;
-        jack.enable = true;
       };
 
       environment.systemPackages = with pkgs; [
         easyeffects
         pavucontrol
+        pipewire.jack # pw-jack, for JACK programs
       ];
     };
 }
