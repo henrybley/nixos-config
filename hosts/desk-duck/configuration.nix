@@ -78,7 +78,6 @@
     NIXOS_OZONE_WL = "1";
   };
 
-  programs.zsh.enable = true;
   #sandbox applicatins
   programs.firejail.enable = true;
 
