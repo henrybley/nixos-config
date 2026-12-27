@@ -44,7 +44,6 @@
   #utilities
 
   #sandbox applicatins
-  programs.firejail.enable = true;
 
   #compatibility layer for basic FHS apps
   programs.nix-ld.enable = true;
