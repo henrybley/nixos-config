@@ -1,10 +1,7 @@
 { config, inputs, ... }:
-let
-  inherit (inputs.self) outputs;
-in
 {
   flake.nixosConfigurations.desk-duck = inputs.nixpkgs.lib.nixosSystem {
-    specialArgs = { inherit inputs outputs; };
+    specialArgs = { inherit inputs; };
     modules = [
       ../../hosts/desk-duck
       config.flake.modules.nixos.bluetooth
@@ -22,7 +19,7 @@ in
       inputs.home-manager.nixosModules.home-manager
       {
         home-manager.useUserPackages = true;
-        home-manager.extraSpecialArgs = { inherit inputs outputs; };
+        home-manager.extraSpecialArgs = { inherit inputs; };
         home-manager.users.ducky = {
           imports = [
             inputs.duckshell.homeManagerModules.default
