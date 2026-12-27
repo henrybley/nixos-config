@@ -21,7 +21,7 @@
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGqtJZJLCo3aOx5ykz0mS5fsRNUq2LkEmq4CYdj/sUwu nix-laptop"
         ];
-        packages = [ inputs.home-manager.packages.${pkgs.system}.default ];
+        packages = [ inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.default ];
       };
     };
 }
