@@ -12,15 +12,6 @@
       boot.initrd.kernelModules = [ "amdgpu" ];
       hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ]; # OpenCL on AMD
 
-      # Libraries for the Polarity MD plugin. Move these to music-production
-      # when that is migrated.
-      environment.systemPackages = with pkgs; [
-        glib
-        gtk3
-        libsoup_3
-        webkitgtk_4_1
-      ];
-
       system.stateVersion = "25.05"; # Do not change
     };
 

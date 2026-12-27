@@ -47,6 +47,12 @@
         vstPlugins.FreeMeter
         vstPlugins.FreeReverb
         vstPlugins.FreeCrush
+        
+        # Libraries for the Polarity MD plugin
+        glib
+        gtk3
+        libsoup_3
+        webkitgtk_4_1
 
         # Effects and Processing
         calf
