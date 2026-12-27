@@ -6,8 +6,9 @@
 #   baseline              save the fingerprint and builds of the current commit
 #   check                 compare with the baseline: SAME / ORDER ONLY / DIFFERENT
 #   left '<regex>'        find leftovers in the old-style files
-#   step '<regex>' '<msg>'  stage, left, check, build, and commit only on SAME
-#   orderproof            after ORDER ONLY: prove that the result is identical
+#   step '<regex>' '<msg>'  stage, left, check, build and commit. On ORDER ONLY it
+#                         commits only if orderproof passes, then runs baseline
+#   orderproof            prove that a reorder left the packages identical
 #   why                   after DIFFERENT: show what changed
 #   bld [out]  hm [out]   build the system / the Home Manager generation
 #   links <system>        list the links in a system's sw directory
@@ -114,16 +115,25 @@ step() {
   if [ "$#" -ne 2 ]; then echo "usage: step '<leftover regex>' '<commit message>'"; return 1; fi
   git -C "$FP_REPO" add -A home modules || return 1
   left "$1" || return 1
-  check || return
-  bld && git -C "$FP_REPO" commit -m "$2"
+  local rc=0
+  check || rc=$?
+  case "$rc" in
+    0) bld && git -C "$FP_REPO" commit -m "$2" ;;
+    2) orderproof && git -C "$FP_REPO" commit -m "$2" && baseline ;;
+    *) return 1 ;;
+  esac
+}
+
+# Skips fontconfig caches: their names are hashes of a path that contains the
+# store hash, so they change on every reorder even if the fonts are the same.
+_fp_tree_diff() {
+  command diff -r --no-dereference -x '*.cache-[0-9]*' "$(readlink -f "$1")" "$(readlink -f "$2")"
 }
 
 orderproof() {
   bld "/tmp/$FP_HOST-new" && hm "/tmp/$FP_HOST-hm" || return 1
-  if command diff -r --no-dereference \
-      "$(readlink -f "${FP}.hm/home-path")" "$(readlink -f "/tmp/$FP_HOST-hm/home-path")" &&
-    command diff -r --no-dereference \
-      "$(readlink -f "${FP}.sys/sw")" "$(readlink -f "/tmp/$FP_HOST-new/sw")"; then
+  if _fp_tree_diff "${FP}.hm/home-path" "/tmp/$FP_HOST-hm/home-path" &&
+    _fp_tree_diff "${FP}.sys/sw" "/tmp/$FP_HOST-new/sw"; then
     echo HARMLESS
   else
     echo "NOT IDENTICAL: do not commit"
