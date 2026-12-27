@@ -5,7 +5,6 @@
     ../features/cli
     ../features/develop
     ../features/desktop
-    ../features/misc
     ./home.nix
   ];
 
@@ -19,9 +18,6 @@
     desktop = {
       wayland.enable = true;
       hyprland.enable = true;
-    };
-    misc = {
-      rclone.enable = true;
     };
   };
 
