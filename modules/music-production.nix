@@ -63,7 +63,6 @@
         # Audio utilities
         qjackctl
         helvum
-        pavucontrol
 
         # Plugin hosts and utilities
         carla
