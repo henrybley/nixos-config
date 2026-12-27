@@ -25,7 +25,6 @@ in
         home-manager.extraSpecialArgs = { inherit inputs outputs; };
         home-manager.users.ducky = {
           imports = [
-            ../../home/ducky/desk-duck.nix
             inputs.duckshell.homeManagerModules.default
             config.flake.modules.homeManager.cli-tools
             config.flake.modules.homeManager.dev-tools
@@ -46,6 +45,9 @@ in
             config.flake.modules.homeManager.wayland
             config.flake.modules.homeManager.zsh
           ];
+          
+          home.stateVersion = "24.05"; # Do not change
+          wayland.windowManager.hyprland.settings.monitor = [ ",preferred,auto,auto" ];
         };
       }
     ];
