@@ -6,6 +6,7 @@
       ../../hosts/desk-duck
       config.flake.modules.nixos.audio
       config.flake.modules.nixos.boot
+      config.flake.modules.nixos.browsers
       config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.ducky
       config.flake.modules.nixos.gaming

@@ -66,7 +66,6 @@
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
 
-  programs.firefox.enable = true;
 
 
   # List packages installed in system profile.
@@ -76,7 +75,6 @@
     inputs.duck-context.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     socat
-    google-chrome
     ## for polarity MD
     webkitgtk_4_1
     gtk3
@@ -126,7 +124,6 @@
     feh
 
     #browser
-    brave
 
     #Gaming
     # Vulkan/OpenGL tools
