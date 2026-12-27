@@ -98,7 +98,6 @@
     vlc
 
     #editors
-    neovim
 
     filezilla
 

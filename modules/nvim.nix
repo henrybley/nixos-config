@@ -1,5 +1,10 @@
 { inputs, ... }:
 {
+  flake.modules.nixos.nvim =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = [ pkgs.neovim ];
+    };
   flake.modules.homeManager.nvim =
     { lib, ... }:
     {
