@@ -57,7 +57,6 @@
       config.flake.modules.nixos.virtualisation
       config.flake.modules.nixos.wayland
       config.flake.modules.nixos.zsh
-      inputs.musnix.nixosModules.musnix
       inputs.home-manager.nixosModules.home-manager
       {
         home-manager.useUserPackages = true;

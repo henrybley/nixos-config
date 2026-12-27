@@ -1,8 +1,8 @@
 {
-  flake.modules.nixos.music-production =
+    flake.modules.nixos.music-production =
     { lib, pkgs, ... }:
     let
-      # Helper function for plugin paths (from musnix documentation)
+      # Helper function for plugin paths
       makePluginPath =
         format:
         (lib.makeSearchPath format [
@@ -14,15 +14,6 @@
       vstPlugins = import ../pkgs/vst3-plugins.nix { inherit pkgs; };
     in
     {
-      # Only set musnix options if musnix module is available
-      # This will silently do nothing if musnix isn't imported
-      musnix = lib.mkIf (lib.hasAttr "musnix" lib.options) {
-        enable = true;
-        kernel.realtime = true;
-        das_watchdog.enable = true;
-        rtirq.enable = true;
-      };
-
       environment.systemPackages = with pkgs; [
         # audio metering
         openmeters
