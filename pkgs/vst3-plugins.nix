@@ -47,12 +47,12 @@ let
   # Venn Audio plugins are built with JUCE, which dlopen()s X11/GL at runtime,
   # so these don't show up in ldd but must be on the rpath.
   vennLibs = with pkgs; [
-    xorg.libX11
-    xorg.libXext
-    xorg.libXrandr
-    xorg.libXinerama
-    xorg.libXcursor
-    xorg.libXrender
+    libX11
+    libXext
+    libXrandr
+    libXinerama
+    libXcursor
+    libXrender
     libGL
     alsa-lib
     curl
@@ -77,8 +77,8 @@ in
     extraLibs = with pkgs; [
       wayland
       libxcb-wm
-      xorg.libxcb
-      xorg.libX11
+      libxcb
+      libX11
       libGL
     ];
   };
@@ -87,14 +87,14 @@ in
     name = "Serum2";
     sha256 = "404ac55e1d534501bd2b361d9e83e43a6e7c66e4d180ae4f63073fb9c2e2df9b";
     extraLibs = with pkgs; [
-      xorg.libSM
-      xorg.libICE
-      xorg.libX11
-      xorg.libXext
-      xorg.libxcb
-      xorg.xcbutil
-      xorg.xcbutilcursor
-      xorg.xcbutilkeysyms
+      libSM
+      libICE
+      libX11
+      libXext
+      libxcb
+      xcbutil
+      xcbutilcursor
+      xcbutilkeysyms
       libxkbcommon
       glib
       cairo
