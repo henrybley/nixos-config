@@ -49,35 +49,6 @@
   #   useXkbConfig = true; # use xkb.options in tty.
   # };
 
-
-  stylix = {
-    enable = true;
-    autoEnable = true;
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/onedark-dark.yaml";
-    cursor = {
-      package = pkgs.material-cursors;
-      name = "material_cursors";
-      size = 24;
-    };
-    fonts = {
-      sansSerif = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font Mono";
-      };
-      serif = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font Mono";
-      };
-    };
-    fonts.sizes = {
-      applications = 10;
-      terminal = 13;
-      desktop = 10;
-      popups = 10;
-    };
-
-  };
-
   # Enable the X11 windowing system.
   services.xserver = {
     enable = false;
