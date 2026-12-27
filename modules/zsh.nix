@@ -1,4 +1,10 @@
 {
+  # Also needs programs.zsh.enable, which is still in configuration.nix.
+  flake.modules.nixos.zsh =
+    { pkgs, ... }:
+    {
+      users.defaultUserShell = pkgs.zsh;
+    };
   flake.modules.homeManager.zsh = {
     programs.zsh = {
       enable = true;

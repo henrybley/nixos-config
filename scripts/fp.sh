@@ -5,11 +5,14 @@
 #
 #   baseline              save the fingerprint and builds of the current commit
 #   check                 compare with the baseline: SAME / ORDER ONLY / DIFFERENT
-#   left '<regex>'        find leftovers in the old-style files
-#   step '<regex>' '<msg>'  stage, left, check, build and commit. On ORDER ONLY it
+#   left '<regex>' [folder...]
+#                         find leftovers; searches home and hosts by default
+#   step '<regex>' '<msg>' [folder...]
+#                         stage, left, check, build and commit. On ORDER ONLY it
 #                         commits only if orderproof passes, then runs baseline
 #   orderproof            prove that a reorder left the packages identical
 #   why                   after DIFFERENT: show what changed
+#   account               print the user's shell, home, groups and SSH keys
 #   bld [out]  hm [out]   build the system / the Home Manager generation
 #   links <system>        list the links in a system's sw directory
 #
@@ -59,6 +62,24 @@ hm() {
 
 links() { (cd -P "$1/sw" && command find . -type l -printf '%p -> %l\n' | sort); }
 
+# Everything that decides whether you can log in. Groups are sorted, because
+# their order has no effect.
+account() {
+  _fp_quiet nix eval --raw "${FP_REPO}#nixosConfigurations.${FP_HOST}.config.users" --apply "
+    c: let u = c.users.${FP_USER}; in
+    builtins.concatStringsSep \"\\n\" (
+      [
+        \"name \${u.name}\"
+        \"home \${u.home}\"
+        \"shell \${u.shell}\"
+        \"root shell \${c.users.root.shell}\"
+        \"primary group \${u.group}\"
+      ]
+      ++ map (g: \"group \${g}\") (builtins.sort builtins.lessThan u.extraGroups)
+      ++ map (k: \"key \${k}\") u.openssh.authorizedKeys.keys
+    )" && echo
+}
+
 # Only runs on a clean tree, so the baseline always matches a commit.
 baseline() {
   if [ -n "$(git -C "$FP_REPO" status --porcelain --untracked-files=no)" ]; then
@@ -103,7 +124,10 @@ why() {
 
 # Ignores think-duck, which will be reinstalled.
 left() {
-  if git -C "$FP_REPO" --no-pager grep -nE "$1" -- home hosts \
+  local re="$1"
+  shift
+  [ "$#" -gt 0 ] || set -- home hosts
+  if git -C "$FP_REPO" --no-pager grep -nE "$re" -- "$@" \
     ':!home/ducky/think-duck.nix' ':!hosts/think-duck'; then
     echo "LEFTOVERS (above)"
     return 1
@@ -112,14 +136,19 @@ left() {
 }
 
 step() {
-  if [ "$#" -ne 2 ]; then echo "usage: step '<leftover regex>' '<commit message>'"; return 1; fi
-  git -C "$FP_REPO" add -A home modules || return 1
-  left "$1" || return 1
+  if [ "$#" -lt 2 ]; then
+    echo "usage: step '<leftover regex>' '<commit message>' [folder to search...]"
+    return 1
+  fi
+  local re="$1" msg="$2"
+  shift 2
+  git -C "$FP_REPO" add -A home hosts modules || return 1
+  left "$re" "$@" || return 1
   local rc=0
   check || rc=$?
   case "$rc" in
-    0) bld && git -C "$FP_REPO" commit -m "$2" ;;
-    2) orderproof && git -C "$FP_REPO" commit -m "$2" && baseline ;;
+    0) bld && git -C "$FP_REPO" commit -m "$msg" ;;
+    2) orderproof && git -C "$FP_REPO" commit -m "$msg" && baseline ;;
     *) return 1 ;;
   esac
 }
