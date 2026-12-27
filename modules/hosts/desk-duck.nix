@@ -26,7 +26,6 @@
             config.flake.modules.homeManager.cli-tools
             config.flake.modules.homeManager.dev-tools
             config.flake.modules.homeManager.duckshell
-            config.flake.modules.homeManager.ducky
             config.flake.modules.homeManager.fonts
             config.flake.modules.homeManager.fzf
             config.flake.modules.homeManager.git

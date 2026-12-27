@@ -24,11 +24,4 @@
         packages = [ inputs.home-manager.packages.${pkgs.system}.default ];
       };
     };
-
-  flake.modules.homeManager.ducky =
-    { config, lib, ... }:
-    {
-      home.username = lib.mkDefault "ducky";
-      home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
-    };
 }
