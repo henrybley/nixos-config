@@ -3,7 +3,6 @@
   imports = [
     ./nvim.nix
     ./git.nix
-    ./intellij.nix
   ];
 
   programs = {
