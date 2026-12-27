@@ -46,7 +46,6 @@
   #sandbox applicatins
 
   #compatibility layer for basic FHS apps
-  programs.nix-ld.enable = true;
 
   hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ];
   boot.initrd.kernelModules = [ "amdgpu" ];
@@ -71,7 +70,6 @@
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
     # LLM context creation
-    inputs.duck-context.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     ## for polarity MD
     webkitgtk_4_1
@@ -103,12 +101,8 @@
     neovim
 
     filezilla
-    dbeaver-bin
 
     #cli
-    git
-    devenv
-    direnv
 
     #utilities
     cava
