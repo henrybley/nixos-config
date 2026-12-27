@@ -25,6 +25,7 @@ in
             config.flake.modules.homeManager.fonts
             config.flake.modules.homeManager.rclone
             config.flake.modules.homeManager.streaming
+            config.flake.modules.homeManager.wayland
           ];
         };
       }

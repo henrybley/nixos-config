@@ -1,7 +1,6 @@
 { inputs, pkgs, ... }:
 {
   imports = [
-    ./wayland.nix
     ./hyprland.nix
   ];
 
