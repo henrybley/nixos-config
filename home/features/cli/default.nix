@@ -2,7 +2,6 @@
 {
   imports = [
     ./kitty.nix
-    ./fzf.nix
   ];
 
   programs.eza = {

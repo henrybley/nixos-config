@@ -10,7 +10,6 @@
   features = {
     cli = {
       kitty.enable = true;
-      fzf.enable = true;
     };
   };
 
