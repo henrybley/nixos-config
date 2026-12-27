@@ -57,12 +57,6 @@
   #utilities
   services.upower.enable = true;
 
-  systemd.services.nix-gc.serviceConfig = {
-    Nice = 19;
-    IOSchedulingClass = "idle";
-    CPUSchedulingPolicy = "idle";
-  };
-
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];

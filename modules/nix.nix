@@ -30,18 +30,23 @@
         );
         nixPath = [ "/etc/nix/path" ];
       };
-    };
 
-  flake.modules.homeManager.nix =
-    {
-      nix = {
-        settings = {
-          experimental-features = [
-            "nix-command"
-            "flakes"
-          ];
-          warn-dirty = false;
-        };
+      systemd.services.nix-gc.serviceConfig = {
+        Nice = 19;
+        IOSchedulingClass = "idle";
+        CPUSchedulingPolicy = "idle";
       };
     };
+
+  flake.modules.homeManager.nix = {
+    nix = {
+      settings = {
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
+        warn-dirty = false;
+      };
+    };
+  };
 }
