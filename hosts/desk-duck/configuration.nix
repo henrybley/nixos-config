@@ -50,7 +50,6 @@
   programs.nix-ld.enable = true;
 
   hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ];
-  programs.gamescope.enable = true;
   boot.initrd.kernelModules = [ "amdgpu" ];
 
   # Configure keymap in X11
