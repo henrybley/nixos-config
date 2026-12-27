@@ -1,5 +1,4 @@
 {
-  # Also needs programs.zsh.enable, which is still in configuration.nix.
   flake.modules.nixos.zsh =
     { pkgs, ... }:
     {
