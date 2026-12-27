@@ -23,6 +23,7 @@ in
             ../../home/ducky/desk-duck.nix
             inputs.duckshell.homeManagerModules.default
             config.flake.modules.homeManager.fonts
+            config.flake.modules.homeManager.git
             config.flake.modules.homeManager.intellij
             config.flake.modules.homeManager.rclone
             config.flake.modules.homeManager.streaming
