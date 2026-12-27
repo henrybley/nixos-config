@@ -1,34 +1,22 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-with lib;
-let
-  cfg = config.extraServices.music-production;
-
-  # Helper function for plugin paths (from musnix documentation)
-  makePluginPath =
-    format:
-    (makeSearchPath format [
-      "$HOME/.nix-profile/lib"
-      "/run/current-system/sw/lib"
-      "/etc/profiles/per-user/$USER/lib"
-    ])
-    + ":$HOME/.${format}";
-  vstPlugins = import ../../../pkgs/vst3-plugins.nix { inherit pkgs; };
-in
-{
-  options.extraServices.music-production = {
-    enable = mkEnableOption "Enable Music Production";
-  };
-
-  config = mkMerge [
-    (mkIf cfg.enable {
+  flake.modules.nixos.music-production =
+    { lib, pkgs, ... }:
+    let
+      # Helper function for plugin paths (from musnix documentation)
+      makePluginPath =
+        format:
+        (lib.makeSearchPath format [
+          "$HOME/.nix-profile/lib"
+          "/run/current-system/sw/lib"
+          "/etc/profiles/per-user/$USER/lib"
+        ])
+        + ":$HOME/.${format}";
+      vstPlugins = import ../pkgs/vst3-plugins.nix { inherit pkgs; };
+    in
+    {
       # Only set musnix options if musnix module is available
       # This will silently do nothing if musnix isn't imported
-      musnix = mkIf (hasAttr "musnix" options) {
+      musnix = lib.mkIf (lib.hasAttr "musnix" lib.options) {
         enable = true;
         kernel.realtime = true;
         das_watchdog.enable = true;
@@ -39,7 +27,7 @@ in
         # audio metering
         openmeters
 
-        #DJing
+        # DJing
         mixxx
 
         # DAW
@@ -90,13 +78,13 @@ in
 
       # Enhanced environment variables for plugin discovery
       environment.variables = {
-        DSSI_PATH = mkDefault (makePluginPath "dssi");
-        LADSPA_PATH = mkDefault (makePluginPath "ladspa");
-        LV2_PATH = mkDefault (makePluginPath "lv2");
-        LXVST_PATH = mkDefault (makePluginPath "lxvst");
-        VST_PATH = mkDefault (makePluginPath "vst");
-        VST3_PATH = mkDefault (makePluginPath "vst3");
-        CLAP_PATH = mkDefault (makePluginPath "clap");
+        DSSI_PATH = lib.mkDefault (makePluginPath "dssi");
+        LADSPA_PATH = lib.mkDefault (makePluginPath "ladspa");
+        LV2_PATH = lib.mkDefault (makePluginPath "lv2");
+        LXVST_PATH = lib.mkDefault (makePluginPath "lxvst");
+        VST_PATH = lib.mkDefault (makePluginPath "vst");
+        VST3_PATH = lib.mkDefault (makePluginPath "vst3");
+        CLAP_PATH = lib.mkDefault (makePluginPath "clap");
       };
 
       # Additional audio-specific system configuration
@@ -138,6 +126,5 @@ in
         # Increase priority for audio interfaces
         SUBSYSTEM=="usb", ATTRS{idVendor}=="*", ATTRS{idProduct}=="*", TAG+="uaccess"
       '';
-    })
-  ];
+    };
 }
