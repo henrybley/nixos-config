@@ -7,6 +7,7 @@
       config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.ducky
       config.flake.modules.nixos.gaming
+      config.flake.modules.nixos.hyprland
       config.flake.modules.nixos.nix
       config.flake.modules.nixos.nixpkgs
       config.flake.modules.nixos.podman
@@ -40,7 +41,7 @@
             config.flake.modules.homeManager.wayland
             config.flake.modules.homeManager.zsh
           ];
-          
+
           home.stateVersion = "24.05"; # Do not change
           wayland.windowManager.hyprland.settings.monitor = [ ",preferred,auto,auto" ];
         };

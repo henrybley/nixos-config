@@ -24,10 +24,6 @@
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
   boot.kernelParams = [ "fbcon=rotate:2" ];
   services.displayManager.ly.enable = true;
-  programs.hyprland = {
-    enable = true;
-    withUWSM = true;
-  };
 
   networking.hostName = "desk-duck"; # Define your hostname.
   # Pick only one of the below networking options.
@@ -56,15 +52,6 @@
   services.dbus.enable = true;
   #utilities
   services.upower.enable = true;
-
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    config.hyprland.default = [
-      "hyprland"
-      "gtk"
-    ];
-  };
 
   environment.sessionVariables = {
     OZONE_PLATFORM = "x11";
@@ -187,8 +174,6 @@
     cava
     upower
     lm_sensors
-    xdg-desktop-portal
-    xdg-desktop-portal-gtk
     xdg-utils
     wl-mirror
 
