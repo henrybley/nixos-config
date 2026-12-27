@@ -40,9 +40,8 @@
   # };
 
   # Enable the X11 windowing system.
-  
-  #utilities
 
+  #utilities
 
   #sandbox applicatins
   programs.firejail.enable = true;
@@ -50,16 +49,7 @@
   #compatibility layer for basic FHS apps
   programs.nix-ld.enable = true;
 
-  hardware.graphics = {
-    enable = true; # enables the GPU driver (amdgpu, nvidia, intel, etc.)
-    enable32Bit = true; # optional 32-bit support for Steam/Games
-    #driSupport = true; # enables direct rendering
-    extraPackages = with pkgs; [
-      vulkan-tools
-      vulkan-validation-layers
-      rocmPackages.clr.icd
-    ];
-  };
+  hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ];
   programs.gamescope.enable = true;
   boot.initrd.kernelModules = [ "amdgpu" ];
 
@@ -73,8 +63,6 @@
   # Enable sound.
   # services.pulseaudio.enable = true;
   # OR
-
-  
 
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
@@ -129,7 +117,6 @@
     #audio
     vlc
 
-
     #editors
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     neovim
@@ -144,7 +131,6 @@
     direnv
 
     #utilities
-    clinfo
     file-roller
     cava
     lm_sensors
@@ -159,8 +145,6 @@
 
     #Gaming
     # Vulkan/OpenGL tools
-    vulkan-tools
-    vulkan-validation-layers
 
     # Wayland/XWayland
   ];
