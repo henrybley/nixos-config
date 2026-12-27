@@ -38,6 +38,7 @@ in
             config.flake.modules.homeManager.nvim
             config.flake.modules.homeManager.rclone
             config.flake.modules.homeManager.streaming
+            config.flake.modules.homeManager.stylix
             config.flake.modules.homeManager.wayland
             config.flake.modules.homeManager.zsh
           ];

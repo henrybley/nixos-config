@@ -25,38 +25,6 @@
   # release notes.
   home.stateVersion = "24.05"; # Please read the comment before changing.
 
-  stylix = {
-    enable = true;
-    autoEnable = true;
-    polarity = "dark";
-
-    iconTheme = {
-      enable = true;
-      package = pkgs.reversal-icon-theme;
-      light = "Reversal";
-      dark = "Reversal";
-    };
-    base16Scheme = ../../themes/grey-duck.yaml;
-    cursor = {
-      package = pkgs.material-cursors;
-      name = "material_light_cursors";
-      size = 16;
-    };
-    fonts = {
-      sansSerif = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font Mono";
-      };
-      serif = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font Mono";
-      };
-      sizes = {
-        terminal = 9;
-      };
-    };
-  };
-
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = with pkgs; [
