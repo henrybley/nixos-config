@@ -1,9 +1,5 @@
 { pkgs, ... }:
 {
-  imports = [
-    ./nvim.nix
-  ];
-
   programs = {
     direnv = {
       enable = true;
