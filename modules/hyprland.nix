@@ -15,11 +15,6 @@
           "gtk"
         ];
       };
-
-      environment.systemPackages = with pkgs; [
-        xdg-desktop-portal
-        xdg-desktop-portal-gtk
-      ];
     };
 
   flake.modules.homeManager.hyprland =

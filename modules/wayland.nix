@@ -14,9 +14,7 @@
 
       environment.systemPackages = with pkgs; [
         libnotify
-        upower
         wl-mirror
-        xdg-utils
         xwayland
       ];
     };
