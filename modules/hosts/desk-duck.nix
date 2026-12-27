@@ -20,6 +20,7 @@
       config.flake.modules.nixos.printing
       config.flake.modules.nixos.streaming
       config.flake.modules.nixos.stylix
+      config.flake.modules.nixos.thunar
       config.flake.modules.nixos.virtualisation
       config.flake.modules.nixos.wayland
       config.flake.modules.nixos.zsh

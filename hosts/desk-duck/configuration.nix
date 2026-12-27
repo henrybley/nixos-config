@@ -67,16 +67,6 @@
   # services.libinput.enable = true;
 
   programs.firefox.enable = true;
-  programs.xfconf.enable = true;
-  programs.thunar.enable = true;
-  programs.thunar.plugins = with pkgs.xfce; [
-    thunar-archive-plugin
-    thunar-volman
-  ];
-
-  services.udisks2.enable = true;
-  services.gvfs.enable = true;
-  services.tumbler.enable = true;
 
   fonts.packages = with pkgs; [
     material-symbols
@@ -130,7 +120,6 @@
     direnv
 
     #utilities
-    file-roller
     cava
     lm_sensors
 
