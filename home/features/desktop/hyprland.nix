@@ -37,13 +37,6 @@ in
       };
     };
 
-    programs.quickshell = {
-      enable = true;
-      systemd.enable = true; # runs quickshell as a user service
-      configs.default = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/duckshell";
-      activeConfig = "default";
-    };
-
     # programs.zsh.profileExtra = ''
     #   if [[ -z $DISPLAY ]] && [[ $(tty) = /dev/tty1 ]]; then
     #     exec start-hyprland
