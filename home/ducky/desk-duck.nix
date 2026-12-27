@@ -6,12 +6,6 @@
     ./home.nix
   ];
 
-  
-  features = {
-    cli = {
-      kitty.enable = true;
-    };
-  };
 
   wayland.windowManager.hyprland = {
     settings = {

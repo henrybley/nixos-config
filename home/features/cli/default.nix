@@ -1,9 +1,5 @@
 { pkgs, ... }:
 {
-  imports = [
-    ./kitty.nix
-  ];
-
   programs.eza = {
     enable = true;
     extraOptions = [
