@@ -42,7 +42,7 @@
         autoEnable = true;
         polarity = "dark";
 
-        iconTheme = {
+        icons = {
           enable = true;
           package = pkgs.reversal-icon-theme;
           light = "Reversal";
