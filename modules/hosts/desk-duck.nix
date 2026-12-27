@@ -22,7 +22,6 @@
         home-manager.extraSpecialArgs = { inherit inputs; };
         home-manager.users.ducky = {
           imports = [
-            inputs.duckshell.homeManagerModules.default
             config.flake.modules.homeManager.cli-tools
             config.flake.modules.homeManager.dev-tools
             config.flake.modules.homeManager.duckshell

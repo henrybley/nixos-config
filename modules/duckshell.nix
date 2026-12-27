@@ -3,6 +3,7 @@
   flake.modules.homeManager.duckshell =
     { config, pkgs, ... }:
     {
+      imports = [ inputs.duckshell.homeManagerModules.default ];
       home.packages = [
         inputs.duckshell.packages.${pkgs.system}.duckshell
       ];
