@@ -5,6 +5,7 @@
 #
 #   baseline              save the fingerprint and builds of the current commit
 #   check                 compare with the baseline: SAME / ORDER ONLY / DIFFERENT
+#                         (ORDER ONLY also covers packages that were listed twice)
 #   left '<regex>' [folder...]
 #                         find leftovers; searches home and hosts by default
 #   step '<regex>' '<msg>' [folder...]
@@ -32,10 +33,10 @@ _fp_quiet() {
   return 1
 }
 
-# Prints the system's drvPath. "fp sorted" ignores the order of
-# environment.systemPackages and home.packages.
+# Prints the system's drvPath. "fp sorted" ignores the order of, and duplicates
+# in, environment.systemPackages and home.packages.
 fp() {
-  local extra="" s='lib.mkOption { apply = lib.sort (a: b: "${a}" < "${b}"); }'
+  local extra="" s='lib.mkOption { apply = l: lib.sort (a: b: "${a}" < "${b}") (lib.unique l); }'
   [ "$1" = sorted ] && extra="
     options.environment.systemPackages = $s;
     config.home-manager.sharedModules = [ ({ lib, ... }: { options.home.packages = $s; }) ];"
