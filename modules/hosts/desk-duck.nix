@@ -10,6 +10,7 @@
       config.flake.modules.nixos.gaming
       config.flake.modules.nixos.hyprland
       config.flake.modules.nixos.ly
+      config.flake.modules.nixos.networking
       config.flake.modules.nixos.nix
       config.flake.modules.nixos.nixpkgs
       config.flake.modules.nixos.podman
