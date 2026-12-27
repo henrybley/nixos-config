@@ -68,9 +68,6 @@
 
   programs.firefox.enable = true;
 
-  fonts.packages = with pkgs; [
-    material-symbols
-  ];
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).

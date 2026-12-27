@@ -1,4 +1,11 @@
 {
+  flake.modules.nixos.fonts =
+    { pkgs, ... }:
+    {
+      fonts.packages = with pkgs; [
+        material-symbols
+      ];
+    };
   flake.modules.homeManager.fonts =
     { pkgs, ... }:
     {

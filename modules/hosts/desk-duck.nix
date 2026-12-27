@@ -9,6 +9,7 @@
       config.flake.modules.nixos.bluetooth
       config.flake.modules.nixos.ducky
       config.flake.modules.nixos.gaming
+      config.flake.modules.nixos.fonts
       config.flake.modules.nixos.graphics
       config.flake.modules.nixos.hyprland
       config.flake.modules.nixos.locale
