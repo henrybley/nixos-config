@@ -1,0 +1,134 @@
+# Fingerprint helpers for the dendritic migration of desk-duck.
+#
+# Load in every new terminal (zsh or bash):
+#   source ~/nixos-config/scripts/fp.sh
+#
+#   baseline              save the fingerprint and builds of the current commit
+#   check                 compare with the baseline: SAME / ORDER ONLY / DIFFERENT
+#   left '<regex>'        find leftovers in the old-style files
+#   step '<regex>' '<msg>'  stage, left, check, build, and commit only on SAME
+#   orderproof            after ORDER ONLY: prove that the result is identical
+#   why                   after DIFFERENT: show what changed
+#   bld [out]  hm [out]   build the system / the Home Manager generation
+#   links <system>        list the links in a system's sw directory
+#
+# Works from any directory. Nix warnings go to $FP.log, not the terminal.
+
+FP_REPO="$HOME/nixos-config"
+FP_HOST="desk-duck"
+FP_USER="ducky"
+FP="$HOME/.cache/$FP_HOST-fp"
+mkdir -p "$HOME/.cache"
+
+# Runs a command with stderr in the log; shows the end of the log on failure.
+_fp_quiet() {
+  "$@" 2> "${FP}.log" && return 0
+  echo "FAILED, last lines of ${FP}.log:" >&2
+  command tail -n 40 "${FP}.log" >&2
+  return 1
+}
+
+# Prints the system's drvPath. "fp sorted" ignores the order of
+# environment.systemPackages and home.packages.
+fp() {
+  local extra="" s='lib.mkOption { apply = lib.sort (a: b: "${a}" < "${b}"); }'
+  [ "$1" = sorted ] && extra="
+    options.environment.systemPackages = $s;
+    config.home-manager.sharedModules = [ ({ lib, ... }: { options.home.packages = $s; }) ];"
+  _fp_quiet nix eval --raw "${FP_REPO}#nixosConfigurations.${FP_HOST}" --apply "
+    sys: (sys.extendModules {
+      modules = [
+        ({ lib, ... }: {
+          $extra
+          config.nix.registry.self.to = lib.mkForce { type = \"path\"; path = \"/fingerprint\"; };
+        })
+      ];
+    }).config.system.build.toplevel.drvPath"
+}
+
+bld() {
+  _fp_quiet nix build "${FP_REPO}#nixosConfigurations.${FP_HOST}.config.system.build.toplevel" \
+    -o "${1:-/tmp/$FP_HOST-new}"
+}
+
+hm() {
+  _fp_quiet nix build "${FP_REPO}#nixosConfigurations.${FP_HOST}.config.home-manager.users.${FP_USER}.home.activationPackage" \
+    -o "${1:-/tmp/$FP_HOST-hm}"
+}
+
+links() { (cd -P "$1/sw" && command find . -type l -printf '%p -> %l\n' | sort); }
+
+# Only runs on a clean tree, so the baseline always matches a commit.
+baseline() {
+  if [ -n "$(git -C "$FP_REPO" status --porcelain --untracked-files=no)" ]; then
+    echo "UNCOMMITTED CHANGES: commit or stash them first"
+    return 1
+  fi
+  rm -f "${FP}.strict" "${FP}.sorted" "${FP}.last"
+  echo "evaluating..."
+  fp > "${FP}.strict.tmp" && fp sorted > "${FP}.sorted.tmp" || return 1
+  echo "building..."
+  bld "${FP}.sys" && hm "${FP}.hm" || return 1
+  mv -f "${FP}.strict.tmp" "${FP}.strict"
+  mv -f "${FP}.sorted.tmp" "${FP}.sorted"
+  echo "BASELINE SAVED at $(git -C "$FP_REPO" rev-parse --short HEAD)"
+}
+
+# Returns 0 for SAME, 2 for ORDER ONLY, 1 for everything else.
+check() {
+  local new
+  if [ ! -s "${FP}.strict" ] || [ ! -s "${FP}.sorted" ]; then
+    echo "NO BASELINE: run baseline on a clean commit first"
+    return 1
+  fi
+  if git -C "$FP_REPO" ls-files --others --exclude-standard -- '*.nix' | command grep .; then
+    echo "UNTRACKED: git add these first"
+    return 1
+  fi
+  new=$(fp) || { echo "EVAL FAILED"; return 1; }
+  if [ "$new" = "$(command cat "${FP}.strict")" ]; then echo SAME; return 0; fi
+  new=$(fp sorted) || { echo "EVAL FAILED"; return 1; }
+  if [ "$new" = "$(command cat "${FP}.sorted")" ]; then echo "ORDER ONLY"; return 2; fi
+  echo "$new" > "${FP}.last"
+  echo "DIFFERENT (run why for details)"
+  return 1
+}
+
+# Compares the package-order-independent fingerprints of the last DIFFERENT.
+why() {
+  if [ ! -s "${FP}.last" ]; then echo "No DIFFERENT result saved"; return 1; fi
+  nix run nixpkgs#nix-diff -- "$(command cat "${FP}.sorted")" "$(command cat "${FP}.last")"
+}
+
+# Ignores think-duck, which will be reinstalled.
+left() {
+  if git -C "$FP_REPO" --no-pager grep -nE "$1" -- home hosts \
+    ':!home/ducky/think-duck.nix' ':!hosts/think-duck'; then
+    echo "LEFTOVERS (above)"
+    return 1
+  fi
+  echo CLEAN
+}
+
+step() {
+  if [ "$#" -ne 2 ]; then echo "usage: step '<leftover regex>' '<commit message>'"; return 1; fi
+  git -C "$FP_REPO" add -A home modules || return 1
+  left "$1" || return 1
+  check || return
+  bld && git -C "$FP_REPO" commit -m "$2"
+}
+
+orderproof() {
+  bld "/tmp/$FP_HOST-new" && hm "/tmp/$FP_HOST-hm" || return 1
+  if command diff -r --no-dereference \
+      "$(readlink -f "${FP}.hm/home-path")" "$(readlink -f "/tmp/$FP_HOST-hm/home-path")" &&
+    command diff -r --no-dereference \
+      "$(readlink -f "${FP}.sys/sw")" "$(readlink -f "/tmp/$FP_HOST-new/sw")"; then
+    echo HARMLESS
+  else
+    echo "NOT IDENTICAL: do not commit"
+    return 1
+  fi
+}
+
+echo "fp helpers loaded for $FP_HOST"
