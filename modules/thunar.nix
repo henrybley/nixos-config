@@ -2,7 +2,6 @@
   flake.modules.nixos.thunar =
     { pkgs, ... }:
     {
-      programs.xfconf.enable = true;
       programs.thunar = {
         enable = true;
         plugins = with pkgs.xfce; [

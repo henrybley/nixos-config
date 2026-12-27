@@ -2,8 +2,6 @@
   flake.modules.nixos.wayland =
     { pkgs, ... }:
     {
-      services.xserver.enable = false;
-      services.dbus.enable = true;
       services.upower.enable = true;
 
       environment.sessionVariables = {
