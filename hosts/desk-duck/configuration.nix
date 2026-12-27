@@ -80,16 +80,11 @@
     thunderbird
 
     #3d
-    blender
 
     #2d
-    inkscape
 
     #pictures
-    darktable
-    gimp3-with-plugins
     #video
-    ffmpeg
 
     #music
     feishin
